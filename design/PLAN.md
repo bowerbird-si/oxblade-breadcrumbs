@@ -139,11 +139,9 @@ breadcrumbs.replace_generator(Arc::new(MyGenerator));
 - Views: `resources/views/*.blade.html`, translated from the PHP views with a provenance comment, embedded with
   `laravel::embed!`, registered as `breadcrumbs::*`. `view()` passes `breadcrumbs` to the application's view.
 - JSON-LD: `json_ld(&[Breadcrumb], full_url)` builds the document with PHP's `json_encode` escaping (escaping
-- JSON-LD: `json_ld(&[Breadcrumb], full_url)` builds the document with PHP's `json_encode` escaping (escaping
   `/`, control characters and non-ASCII as PHP does), except that `<` and `>` become `\u003C` and `\u003E`. It is
   also a template helper that reads the captured full URL (`http://localhost` outside a request). The view is one
   oxblade line calling it.
-  URL (`http://localhost` outside a request). The view is one oxblade line calling it.
 - Template helpers: `breadcrumbs::render([name, params..])` and `breadcrumbs::view(view, [name, params..])` return
   trusted HTML, `breadcrumbs::generate` the list, `breadcrumbs::exists` a bool, `breadcrumbs::current` the object
   or null, `breadcrumbs::json_ld(breadcrumbs)` trusted HTML. Each declares a checker signature.
@@ -184,12 +182,12 @@ Core: `manager.for`, `manager.generate`, `manager.render`, `manager.view`, `mana
 | Views | `bootstrap4`, `bootstrap5`, `bulma`, `foundation6`, `json-ld`, `materialize`, `tailwind`, `uikit` | covered, byte for byte |
 | Views | `json-ld.script-escaping` | diverged |
 | Route-bound | `render`, `errors-404` | covered |
-52 rows: 40 covered, 12 diverged, 0 planned. Level `full`.
+| Route-bound | `model-binding` | diverged |
 | Generator | `recursion` | diverged |
 | Facade | `static-access` (the `Breadcrumbs` handle and the `breadcrumbs::` template helpers) | covered |
 | Blade | `output` (a page view prints the trail unescaped) | covered |
 
-53 rows: 38 covered, 15 diverged, 0 planned. Level `full`.
+52 rows: 40 covered, 12 diverged, 0 planned. Level `full`.
 
 ## 7. Oracle
 
