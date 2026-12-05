@@ -1,0 +1,15 @@
+{{-- Ported from diglactic/laravel-breadcrumbs 10.1.0 resources/views/bootstrap5.blade.php (MIT). --}}@unless (breadcrumbs.is_empty())
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            @foreach (breadcrumb in breadcrumbs)
+
+                @if (php::boolval(breadcrumb.url) && !loop.last)
+                    <li class="breadcrumb-item"><a href="{{ breadcrumb.url }}">{{ breadcrumb.title }}</a></li>
+                @else
+                    <li class="breadcrumb-item active" aria-current="page">{{ breadcrumb.title }}</li>
+                @endif
+
+            @endforeach
+        </ol>
+    </nav>
+@endunless
