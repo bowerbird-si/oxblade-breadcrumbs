@@ -114,7 +114,6 @@ Result<laravel::view::View>`, `render(Option<&str>, &[Value]) -> Result<laravel:
   `UnnamedRoute { method, uri }`, `ViewNotSet`, `RecursionLimit`, `MissingParameter { index }`, `NotAString { index }`,
   `WrongParameter { index }`, `Callback(Box<dyn Error + Send + Sync>)`, `Framework(laravel::Error)`, `Encode`,
   `NestedRenderLimit`. PHP's messages, except `ViewNotSet` (says "set the breadcrumbs view").
-  PHP's messages, except `ViewNotSet` (says "set the breadcrumbs view").
 - Route identity: a definition matches the current route when its name equals the handler path, or contains `::`
   and the handler path ends with `::` + the name. The longest match wins. A name without `::` never matches a
   route, so adding a definition cannot change which trail another route gets unless it names that route more
