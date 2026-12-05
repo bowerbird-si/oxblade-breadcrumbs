@@ -1,0 +1,13 @@
+{
+    "name": "bowerbird-si/oxblade-breadcrumbs-conformance",
+    "description": "The PHP oracle for oxblade-breadcrumbs's conformance fixtures.",
+    "type": "project",
+    "license": "MIT",
+    "require": {
+        "php": "^8.4",
+        "diglactic/laravel-breadcrumbs": "10.1.0"
+    },
+    "config": {
+        "sort-packages": true
+    }
+}
