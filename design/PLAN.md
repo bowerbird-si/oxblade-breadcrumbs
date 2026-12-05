@@ -39,7 +39,7 @@ Only this breadcrumbs API; no tabuna/breadcrumbs. No Go port.
   file is skipped when missing). Composer's `extra.laravel` supplies the provider and the `Breadcrumbs` alias.
 - In Blade, `{{ Breadcrumbs::render(..) }}` prints the view's HTML unescaped.
 
-## 2. Verified framework facts (laravel-rust 0.2.0, oxblade 0.3.0, oxblade-laravel 0.3.0)
+## 2. Verified framework facts (laravel-rust 0.2.0, oxblade 0.3.2, oxblade-laravel 0.3.2)
 
 Probed in this crate before this plan.
 
@@ -63,13 +63,16 @@ Probed in this crate before this plan.
 - A package embeds views with `laravel::embed!` and registers them with `app.views().namespace(..)`. An application
   overrides one in `resources/views/vendor/<namespace>/`.
 - `Container::resolve` is async. `app.instance(..)` in a provider's `register` shares a handle with application
-  providers (`boot`, `Inject<T>`), never with a synchronous template helper.
+  providers (`boot`, `Inject<T>`), never with a synchronous template callback.
 - Each `Engine::render` call gets a fresh render budget, so a helper that renders a view re-enters the engine
-  without inheriting the outer limits.
+  without inheriting the outer limits. A directive that forwards its request through
+  `render_view_with_request` recurses until the stack overflows in a debug build (probed), before `Limits::depth`
+  (64) stops it, so the package bounds nesting itself.
 - oxblade: helpers are synchronous (`Fn(&[Value]) -> Result<Value>`); a function name in a template is looked up
   as a helper after its parts are joined with `::`. Lists have `is_empty()`, `loop.last` exists, `php::boolval`
   gives PHP truthiness, and `{{ }}` prints a trusted `Value::html(..)` as is. `oxblade::encode::json` is PHP's
-  `json_encode` with `JsonFlags`. `helper_with_signature` declares a helper's types to `blade:check`.
+  `json_encode` with `JsonFlags`. `helper_with_signature` and `directive_fn_with_signature` declare types to
+  `blade:check`.
 
 ## 3. Framework gaps (sent to the orchestrator, generic wording)
 
@@ -111,6 +114,7 @@ Result<laravel::view::View>`, `render(Option<&str>, &[Value]) -> Result<laravel:
   `UnnamedRoute { method, uri }`, `ViewNotSet`, `RecursionLimit`, `MissingParameter { index }`, `NotAString { index }`,
   `WrongParameter { index }`, `Callback(Box<dyn Error + Send + Sync>)`, `Framework(laravel::Error)`, `Encode`,
   `NestedRenderLimit`. PHP's messages, except `ViewNotSet` (says "set the breadcrumbs view").
+  PHP's messages, except `ViewNotSet` (says "set the breadcrumbs view").
 - Route identity: a definition matches the current route when its name equals the handler path, or contains `::`
   and the handler path ends with `::` + the name. The longest match wins. A name without `::` never matches a
   route, so adding a definition cannot change which trail another route gets unless it names that route more
@@ -124,15 +128,17 @@ Result<laravel::view::View>`, `render(Option<&str>, &[Value]) -> Result<laravel:
 - Parameters: the declared names of the domain pattern then the URI pattern, each with its value or `null`.
 - `set_current_route` stores name and parameters the same way: the override lasts for the request.
 - Views: `resources/views/*.blade.html`, translated with a provenance comment, embedded, registered as
-  `breadcrumbs::*`. A helper that renders a view does so through one function with a thread-local re-entrancy
-  counter; a chain deeper than 8 fails with `NestedRenderLimit` instead of re-entering the engine without limit.
+  `breadcrumbs::*`.
 - JSON-LD: `json_ld(&[Breadcrumb], full_url)` builds the document and encodes it with
   `oxblade::encode::json(.., Some(JsonFlags::HEX_TAG), None)`. The helper reads the stored full URL and otherwise
   uses the application origin.
-- Template helpers: `breadcrumbs::render([name, params..])` and `breadcrumbs::view(view, [name, params..])` return
-  trusted HTML, `breadcrumbs::generate` the list, `breadcrumbs::exists` a bool, `breadcrumbs::current` the object or
-  null, `breadcrumbs::json_ld(breadcrumbs)` trusted HTML. Each captures a clone of the provider's handle and declares
-  a checker signature.
+- Template helpers: `breadcrumbs::render([name, params..])` and `breadcrumbs::view(view, [name, params..])` stand
+  for `{{ Breadcrumbs::render(..) }}` and `{{ Breadcrumbs::view(..) }}` and return trusted HTML;
+  `breadcrumbs::generate([name, params..])` returns the list, `breadcrumbs::exists([name])` a bool,
+  `breadcrumbs::current()` the object or null, `breadcrumbs::json_ld(breadcrumbs)` trusted HTML. The two that
+  render do so through one function guarded by a thread-local re-entrancy counter: a chain of nested renders
+  deeper than 8 fails with `NestedRenderLimit` (probed; a view that renders itself ends in an error, not a
+  stack overflow). Every helper captures a clone of its provider's handle and declares a checker signature.
 
 ## 5. Differences from PHP (`diverged` rows)
 
@@ -172,7 +178,7 @@ Core: `manager.for`, `manager.generate`, `manager.render`, `manager.view`, `mana
 | Provider | `register`, `views` (namespace and application override), `other-package` | `deferred`, `discovery`, `publish-config`, `publish-views`, `register-breadcrumbs`, `custom-child` |
 | Views | `bootstrap4`, `bootstrap5`, `bulma`, `foundation6`, `json-ld`, `materialize`, `tailwind`, `uikit` | `json-ld.script-escaping` |
 | Route-bound | `render`, `parameters`, `errors-404` | `model-binding`, `identity` |
-| Facade | `templates` (`breadcrumbs::` helpers for render, view, generate, exists, current) | |
+| Facade | `templates` (the `breadcrumbs::` helpers) | |
 | Blade | `output` (a page view prints the trail unescaped) | |
 
 ## 7. Oracle
@@ -185,26 +191,29 @@ wraps an error, the previous exception is recorded. Deferred loading is observed
 resolution. Inputs live in `conformance/cases/`, outputs in `conformance/fixtures/`; both hold only data and this
 oracle's own views and classes, never the upstream's templates, views or test classes.
 
-Groups: `generate`, `render` (eight views × empty, one without URL, link / no URL / last with URL, escaping, falsy
-URLs, five levels; JSON-LD with `image`, Unicode, slashes, quotes, newlines, `<!--`, floats, nested `image`),
-`route-bound` (render, generate, custom view, `exists`, 404 page, each switch on and off, two parameters, optional
-parameters, domain and path parameters, a bound model, before/after with `?page=2`, `current`, override set, clear,
-params discarded, missing ancestor, static view route), `exceptions`, `config` (defaults, runtime view change,
-custom generator, custom manager, single and multiple files, empty, missing default, deferred loading),
-`provider` (view existence, a second provider, a child provider), `blade` (a page view and a section).
+Groups: `generate`, `render` (eight views × empty, one without URL, link, mixed, last with URL, escaping, falsy
+URLs, five levels, Unicode, newline, custom data; JSON-LD with `image` as a string, a nested map, a float, an int,
+a bool and null), `route` (render, generate, custom view, `exists`, 404 page, each switch on and off, two
+parameters, optional parameters, domain and path parameters, a bound model, before/after with `?page=2`,
+`current`, override set, clear, params discarded, a missing parent, a static view route with and without a name, a
+fallback, one handler behind two routes), `exceptions`, `config` (defaults, runtime view change, custom generator,
+custom manager, single and multiple files, empty files, deferred loading), `provider` (view existence, publish
+tags, a second provider, a child provider, the alias, an application view override), and Blade output inside
+`generate`.
 
 ## 8. Security
 
 `security_sensitive = true`. `design/threat-model.md` is written before the first feature. It covers: titles,
 URLs and data from route parameters and users; JSON inside a `script` element; URL schemes left to the application,
 as in PHP; a stored full URL and parameters travelling into queue payloads and being ignored off-request; nested
-renders bounded at 8; the parent depth cap. Fuzz targets: the JSON-LD document builder with the encoder, and the
-route-pattern name parser. The packaged crate is checked to contain the views and `NOTICE`.
+renders bounded by the engine's depth limit; the parent depth cap. Fuzz targets: the JSON-LD document builder with
+the encoder, the route-pattern name parser, and the template-value conversion. The packaged crate is checked to
+contain the views and `NOTICE`.
 
 ## 9. Build order
 
 1. Threat model. Oracle: cases, generator, fixtures in the pinned image.
 2. Core, the provider, the middleware, one route-bound flow with Bootstrap 5, end to end.
-3. The other views, exceptions and switches, template helpers, JSON-LD.
+3. The other views, exceptions and switches, template directives, JSON-LD.
 4. Matrix, docs, README (Opus for prose), fuzz targets. `kit ci` green.
 5. Release audits on the release candidate (Codex sol, Codex astra), release 0.1.0, docs listing, tracker entry.

@@ -1,0 +1,1 @@
+<main>{{ Breadcrumbs::render() }}</main>

@@ -2,3 +2,6 @@
 /conformance/php/vendor
 /fuzz/target
 /fuzz/corpus/*/.*
+/conformance/php/app/bootstrap/cache/*.php
+/conformance/php/app/bootstrap/cache/*.manifest
+/conformance/php/app/storage

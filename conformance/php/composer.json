@@ -5,9 +5,15 @@
     "license": "MIT",
     "require": {
         "php": "^8.4",
-        "diglactic/laravel-breadcrumbs": "10.1.0"
+        "diglactic/laravel-breadcrumbs": "10.1.0",
+        "laravel/framework": "13.45.0"
     },
     "config": {
         "sort-packages": true
+    },
+    "autoload": {
+        "psr-4": {
+            "BreadcrumbsOracle\\": "app/src/"
+        }
     }
 }

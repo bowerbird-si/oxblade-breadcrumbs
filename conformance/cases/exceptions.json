@@ -1,0 +1,55 @@
+{
+  "cases": [
+    {
+      "id": "duplicate",
+      "fn": "exceptions",
+      "probe": "duplicate"
+    },
+    {
+      "id": "base-and-messages",
+      "fn": "exceptions",
+      "probe": "base"
+    },
+    {
+      "id": "invalid-named",
+      "fn": "render-default",
+      "defs": "home",
+      "name": "invalid"
+    },
+    {
+      "id": "invalid-named-disabled",
+      "fn": "render-default",
+      "defs": "home",
+      "name": "invalid",
+      "app": {
+        "config": {
+          "breadcrumbs.invalid-named-breadcrumb-exception": false
+        }
+      }
+    },
+    {
+      "id": "view-not-set",
+      "fn": "exceptions",
+      "probe": "render",
+      "defs": "home",
+      "name": "home",
+      "app": {
+        "config": {
+          "breadcrumbs.view": ""
+        }
+      }
+    },
+    {
+      "id": "view-not-set-zero",
+      "fn": "exceptions",
+      "probe": "render",
+      "defs": "home",
+      "name": "home",
+      "app": {
+        "config": {
+          "breadcrumbs.view": "0"
+        }
+      }
+    }
+  ]
+}

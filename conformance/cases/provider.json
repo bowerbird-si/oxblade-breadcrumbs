@@ -1,0 +1,71 @@
+{
+  "cases": [
+    {
+      "id": "views-exist",
+      "fn": "provider",
+      "probe": "views",
+      "views": [
+        "bootstrap4",
+        "bootstrap5",
+        "bulma",
+        "foundation6",
+        "materialize",
+        "tailwind",
+        "uikit",
+        "json-ld"
+      ]
+    },
+    {
+      "id": "publish",
+      "fn": "provider",
+      "probe": "publish"
+    },
+    {
+      "id": "other-package",
+      "fn": "provider",
+      "probe": "render",
+      "name": "home",
+      "app": {
+        "config": {
+          "app.providers": [
+            "BreadcrumbsOracle\\OtherPackageProvider"
+          ]
+        }
+      }
+    },
+    {
+      "id": "child-provider",
+      "fn": "provider",
+      "probe": "render",
+      "name": "home",
+      "app": {
+        "config": {
+          "app.providers": [
+            "BreadcrumbsOracle\\ChildProvider"
+          ]
+        }
+      }
+    },
+    {
+      "id": "alias",
+      "fn": "provider",
+      "probe": "alias"
+    },
+    {
+      "id": "application-view-override",
+      "fn": "render",
+      "defs": "list",
+      "name": "list",
+      "view": "breadcrumbs::bootstrap5",
+      "shape": "single",
+      "app": {
+        "config": {
+          "view.paths": [
+            "{base}/resources/views",
+            "{base}/override-views"
+          ]
+        }
+      }
+    }
+  ]
+}

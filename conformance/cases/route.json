@@ -1,0 +1,401 @@
+{
+  "shapes": {
+    "mixed": [
+      {
+        "title": "Home",
+        "url": "http://localhost"
+      },
+      {
+        "title": "Blog"
+      },
+      {
+        "title": "Sample Category",
+        "url": "http://localhost/blog/category/456"
+      }
+    ],
+    "no-url": [
+      {
+        "title": "Now"
+      }
+    ]
+  },
+  "cases": [
+    {
+      "id": "route-render",
+      "fn": "get",
+      "defs": "page",
+      "routes": "page",
+      "uri": "/page/1"
+    },
+    {
+      "id": "route-render-42",
+      "fn": "get",
+      "defs": "page",
+      "routes": "page",
+      "uri": "/page/42"
+    },
+    {
+      "id": "route-generate",
+      "fn": "get",
+      "defs": "page",
+      "routes": "page",
+      "handler": "generate",
+      "uri": "/page/1"
+    },
+    {
+      "id": "route-view-custom",
+      "fn": "get",
+      "defs": "page",
+      "routes": "page",
+      "handler": "view",
+      "view": "crumbs",
+      "uri": "/page/1"
+    },
+    {
+      "id": "route-exists-yes",
+      "fn": "get",
+      "defs": "page",
+      "routes": "page",
+      "handler": "exists",
+      "uri": "/page/1"
+    },
+    {
+      "id": "route-exists-no",
+      "fn": "get",
+      "defs": "home",
+      "routes": "page",
+      "handler": "exists",
+      "uri": "/page/1"
+    },
+    {
+      "id": "route-exists-unnamed",
+      "fn": "get",
+      "defs": "home",
+      "routes": "unnamed",
+      "routeUri": "/blog",
+      "handler": "exists",
+      "uri": "/blog"
+    },
+    {
+      "id": "route-exists-named",
+      "fn": "get",
+      "defs": "page",
+      "routes": "page",
+      "handler": "exists-home",
+      "uri": "/page/1"
+    },
+    {
+      "id": "route-exists-named-missing",
+      "fn": "get",
+      "defs": "home",
+      "routes": "unnamed",
+      "routeUri": "/blog",
+      "handler": "exists-home",
+      "uri": "/blog"
+    },
+    {
+      "id": "route-404-page",
+      "fn": "get",
+      "defs": "errors-404",
+      "routes": "home",
+      "uri": "/this-does-not-exist",
+      "app": {
+        "handleExceptions": true
+      }
+    },
+    {
+      "id": "route-missing-exception",
+      "fn": "get",
+      "defs": "home",
+      "routes": "page",
+      "uri": "/page/1"
+    },
+    {
+      "id": "route-missing-disabled",
+      "fn": "get",
+      "defs": "home",
+      "routes": "page",
+      "uri": "/page/1",
+      "app": {
+        "config": {
+          "breadcrumbs.missing-route-bound-breadcrumb-exception": false
+        }
+      }
+    },
+    {
+      "id": "route-unnamed",
+      "fn": "get",
+      "defs": "home",
+      "routes": "unnamed",
+      "routeUri": "/blog",
+      "uri": "/blog"
+    },
+    {
+      "id": "route-unnamed-home",
+      "fn": "get",
+      "defs": "home",
+      "routes": "unnamed",
+      "routeUri": "/",
+      "uri": "/"
+    },
+    {
+      "id": "route-unnamed-disabled",
+      "fn": "get",
+      "defs": "home",
+      "routes": "unnamed",
+      "routeUri": "/blog",
+      "uri": "/blog",
+      "app": {
+        "config": {
+          "breadcrumbs.unnamed-route-exception": false
+        }
+      }
+    },
+    {
+      "id": "route-params-two",
+      "fn": "get",
+      "defs": "two",
+      "routes": "items",
+      "handler": "generate",
+      "uri": "/items/1/2"
+    },
+    {
+      "id": "route-optional-both",
+      "fn": "get",
+      "defs": "two",
+      "routes": "opt",
+      "handler": "generate",
+      "uri": "/opt/1/2"
+    },
+    {
+      "id": "route-optional-one",
+      "fn": "get",
+      "defs": "two",
+      "routes": "opt",
+      "handler": "generate",
+      "uri": "/opt/1"
+    },
+    {
+      "id": "route-optional-none",
+      "fn": "get",
+      "defs": "two",
+      "routes": "opt",
+      "handler": "generate",
+      "uri": "/opt"
+    },
+    {
+      "id": "route-domain",
+      "fn": "get",
+      "defs": "two",
+      "routes": "domain",
+      "handler": "generate",
+      "uri": "http://Team.Example.com/d/5"
+    },
+    {
+      "id": "route-bound-explicit",
+      "fn": "get",
+      "defs": "bound",
+      "routes": "bound-explicit",
+      "uri": "/post/1"
+    },
+    {
+      "id": "route-bound-implicit",
+      "fn": "get",
+      "defs": "bound",
+      "routes": "bound-implicit",
+      "uri": "/post/1"
+    },
+    {
+      "id": "route-hooks-page-two",
+      "fn": "get",
+      "defs": "hooks",
+      "routes": "home",
+      "uri": "/?page=2"
+    },
+    {
+      "id": "route-hooks-page-one",
+      "fn": "get",
+      "defs": "hooks",
+      "routes": "home",
+      "uri": "/?page=1"
+    },
+    {
+      "id": "route-current-title",
+      "fn": "get",
+      "defs": "page",
+      "routes": "page",
+      "handler": "current-title",
+      "uri": "/page/7"
+    },
+    {
+      "id": "route-current-object",
+      "fn": "get",
+      "defs": "page",
+      "routes": "page",
+      "handler": "current",
+      "uri": "/page/7"
+    },
+    {
+      "id": "route-current-null",
+      "fn": "get",
+      "defs": "noop",
+      "routes": "named",
+      "routeName": "noop",
+      "routeUri": "/none",
+      "handler": "current",
+      "uri": "/none"
+    },
+    {
+      "id": "route-override-set",
+      "fn": "get",
+      "defs": "page",
+      "routes": "page",
+      "handler": "override-set",
+      "uri": "/page/1"
+    },
+    {
+      "id": "route-override-params",
+      "fn": "get",
+      "defs": "two",
+      "routes": "page",
+      "handler": "override-params",
+      "uri": "/page/1"
+    },
+    {
+      "id": "route-override-clear",
+      "fn": "get",
+      "defs": "page",
+      "routes": "page",
+      "handler": "override-clear",
+      "uri": "/page/1"
+    },
+    {
+      "id": "route-override-discard",
+      "fn": "get",
+      "defs": "page",
+      "routes": "page",
+      "handler": "override-discard",
+      "uri": "/page/1"
+    },
+    {
+      "id": "route-view-named",
+      "fn": "get",
+      "defs": "contact",
+      "routes": "view",
+      "routeUri": "/contact",
+      "routeName": "contact",
+      "uri": "/contact"
+    },
+    {
+      "id": "route-view-unnamed",
+      "fn": "get",
+      "defs": "contact",
+      "routes": "view",
+      "routeUri": "/contact",
+      "uri": "/contact"
+    },
+    {
+      "id": "route-fallback",
+      "fn": "get",
+      "defs": "home",
+      "routes": "fallback",
+      "uri": "/nowhere"
+    },
+    {
+      "id": "route-shared-handler-first",
+      "fn": "get",
+      "defs": "shared",
+      "routes": "shared",
+      "uri": "/first"
+    },
+    {
+      "id": "route-shared-handler-second",
+      "fn": "get",
+      "defs": "shared",
+      "routes": "shared",
+      "uri": "/second"
+    },
+    {
+      "id": "route-missing-parent",
+      "fn": "get",
+      "defs": "missing-parent",
+      "routes": "named",
+      "routeName": "child",
+      "routeUri": "/child",
+      "uri": "/child"
+    },
+    {
+      "id": "route-missing-parent-disabled",
+      "fn": "get",
+      "defs": "missing-parent",
+      "routes": "named",
+      "routeName": "child",
+      "routeUri": "/child",
+      "uri": "/child",
+      "app": {
+        "config": {
+          "breadcrumbs.missing-route-bound-breadcrumb-exception": false
+        }
+      }
+    },
+    {
+      "id": "route-named-tailwind",
+      "fn": "get",
+      "defs": "list",
+      "routes": "page",
+      "handler": "view-list",
+      "view": "breadcrumbs::tailwind",
+      "shape": "mixed",
+      "uri": "/page/1"
+    },
+    {
+      "id": "route-json-ld-full-url",
+      "fn": "get",
+      "defs": "list",
+      "routes": "page",
+      "handler": "view-list",
+      "view": "breadcrumbs::json-ld",
+      "shape": "no-url",
+      "uri": "/page/1?utm=x&y=1#frag"
+    },
+    {
+      "id": "route-json-ld-mixed",
+      "fn": "get",
+      "defs": "list",
+      "routes": "page",
+      "handler": "view-list",
+      "view": "breadcrumbs::json-ld",
+      "shape": "mixed",
+      "uri": "/page/1"
+    },
+    {
+      "id": "route-missing-unnamed-both-off",
+      "fn": "get",
+      "defs": "home",
+      "routes": "unnamed",
+      "routeUri": "/blog",
+      "uri": "/blog",
+      "app": {
+        "config": {
+          "breadcrumbs.unnamed-route-exception": false,
+          "breadcrumbs.missing-route-bound-breadcrumb-exception": false
+        }
+      }
+    },
+    {
+      "id": "route-named-invalid-off",
+      "fn": "get",
+      "defs": "home",
+      "routes": "named",
+      "routeName": "invalid",
+      "routeUri": "/x",
+      "uri": "/x",
+      "app": {
+        "config": {
+          "breadcrumbs.invalid-named-breadcrumb-exception": false,
+          "breadcrumbs.missing-route-bound-breadcrumb-exception": false
+        }
+      }
+    }
+  ]
+}

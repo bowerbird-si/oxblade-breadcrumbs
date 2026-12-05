@@ -1,0 +1,926 @@
+{
+  "shapes": {
+    "empty": [],
+    "single": [
+      {
+        "title": "Home"
+      }
+    ],
+    "link": [
+      {
+        "title": "Home",
+        "url": "http://localhost"
+      }
+    ],
+    "mixed": [
+      {
+        "title": "Home",
+        "url": "http://localhost"
+      },
+      {
+        "title": "Blog"
+      },
+      {
+        "title": "Sample Category",
+        "url": "http://localhost/blog/category/456"
+      }
+    ],
+    "last-with-url": [
+      {
+        "title": "Home",
+        "url": "http://localhost"
+      },
+      {
+        "title": "Current",
+        "url": "http://localhost/current"
+      }
+    ],
+    "escape": [
+      {
+        "title": "Tom & \"Jerry\" <b>'x'</b>",
+        "url": "http://localhost/search?q=a&b=\"c\""
+      },
+      {
+        "title": "</script><!--"
+      }
+    ],
+    "falsy": [
+      {
+        "title": "Empty",
+        "url": ""
+      },
+      {
+        "title": "Zero",
+        "url": "0"
+      },
+      {
+        "title": "One",
+        "url": "1"
+      }
+    ],
+    "five": [
+      {
+        "title": "One",
+        "url": "http://localhost/1"
+      },
+      {
+        "title": "Two",
+        "url": "http://localhost/2"
+      },
+      {
+        "title": "Three",
+        "url": "http://localhost/3"
+      },
+      {
+        "title": "Four",
+        "url": "http://localhost/4"
+      },
+      {
+        "title": "Five",
+        "url": "http://localhost/5"
+      }
+    ],
+    "unicode": [
+      {
+        "title": "Café — 日本語 😀",
+        "url": "http://localhost/café/日本"
+      }
+    ],
+    "newline": [
+      {
+        "title": "a\nb\tc",
+        "url": "http://localhost/x?a=1&b=2"
+      }
+    ],
+    "data": [
+      {
+        "title": "Home",
+        "url": "http://localhost",
+        "data": {
+          "icon": "home.png",
+          "current": false
+        }
+      }
+    ],
+    "image-string": [
+      {
+        "title": "Home",
+        "url": "http://localhost",
+        "data": {
+          "image": "http://localhost/i.png"
+        }
+      }
+    ],
+    "image-nested": [
+      {
+        "title": "Home",
+        "url": "http://localhost",
+        "data": {
+          "image": {
+            "url": "http://localhost/i.png",
+            "width": 640,
+            "tags": [
+              "a",
+              "b"
+            ]
+          }
+        }
+      }
+    ],
+    "image-number": [
+      {
+        "title": "Home",
+        "url": "http://localhost",
+        "data": {
+          "image": 1.5
+        }
+      }
+    ],
+    "image-int": [
+      {
+        "title": "Home",
+        "url": "http://localhost",
+        "data": {
+          "image": 12
+        }
+      }
+    ],
+    "image-bool": [
+      {
+        "title": "Home",
+        "url": "http://localhost",
+        "data": {
+          "image": true
+        }
+      }
+    ],
+    "image-null": [
+      {
+        "title": "Home",
+        "url": "http://localhost",
+        "data": {
+          "image": null
+        }
+      }
+    ],
+    "no-url": [
+      {
+        "title": "Now"
+      }
+    ]
+  },
+  "cases": [
+    {
+      "id": "bootstrap4-empty",
+      "fn": "render",
+      "defs": "list",
+      "name": "list",
+      "view": "breadcrumbs::bootstrap4",
+      "shape": "empty"
+    },
+    {
+      "id": "bootstrap4-single",
+      "fn": "render",
+      "defs": "list",
+      "name": "list",
+      "view": "breadcrumbs::bootstrap4",
+      "shape": "single"
+    },
+    {
+      "id": "bootstrap4-link",
+      "fn": "render",
+      "defs": "list",
+      "name": "list",
+      "view": "breadcrumbs::bootstrap4",
+      "shape": "link"
+    },
+    {
+      "id": "bootstrap4-mixed",
+      "fn": "render",
+      "defs": "list",
+      "name": "list",
+      "view": "breadcrumbs::bootstrap4",
+      "shape": "mixed"
+    },
+    {
+      "id": "bootstrap4-last-with-url",
+      "fn": "render",
+      "defs": "list",
+      "name": "list",
+      "view": "breadcrumbs::bootstrap4",
+      "shape": "last-with-url"
+    },
+    {
+      "id": "bootstrap4-escape",
+      "fn": "render",
+      "defs": "list",
+      "name": "list",
+      "view": "breadcrumbs::bootstrap4",
+      "shape": "escape"
+    },
+    {
+      "id": "bootstrap4-falsy",
+      "fn": "render",
+      "defs": "list",
+      "name": "list",
+      "view": "breadcrumbs::bootstrap4",
+      "shape": "falsy"
+    },
+    {
+      "id": "bootstrap4-five",
+      "fn": "render",
+      "defs": "list",
+      "name": "list",
+      "view": "breadcrumbs::bootstrap4",
+      "shape": "five"
+    },
+    {
+      "id": "bootstrap4-unicode",
+      "fn": "render",
+      "defs": "list",
+      "name": "list",
+      "view": "breadcrumbs::bootstrap4",
+      "shape": "unicode"
+    },
+    {
+      "id": "bootstrap4-newline",
+      "fn": "render",
+      "defs": "list",
+      "name": "list",
+      "view": "breadcrumbs::bootstrap4",
+      "shape": "newline"
+    },
+    {
+      "id": "bootstrap4-data",
+      "fn": "render",
+      "defs": "list",
+      "name": "list",
+      "view": "breadcrumbs::bootstrap4",
+      "shape": "data"
+    },
+    {
+      "id": "bootstrap5-empty",
+      "fn": "render",
+      "defs": "list",
+      "name": "list",
+      "view": "breadcrumbs::bootstrap5",
+      "shape": "empty"
+    },
+    {
+      "id": "bootstrap5-single",
+      "fn": "render",
+      "defs": "list",
+      "name": "list",
+      "view": "breadcrumbs::bootstrap5",
+      "shape": "single"
+    },
+    {
+      "id": "bootstrap5-link",
+      "fn": "render",
+      "defs": "list",
+      "name": "list",
+      "view": "breadcrumbs::bootstrap5",
+      "shape": "link"
+    },
+    {
+      "id": "bootstrap5-mixed",
+      "fn": "render",
+      "defs": "list",
+      "name": "list",
+      "view": "breadcrumbs::bootstrap5",
+      "shape": "mixed"
+    },
+    {
+      "id": "bootstrap5-last-with-url",
+      "fn": "render",
+      "defs": "list",
+      "name": "list",
+      "view": "breadcrumbs::bootstrap5",
+      "shape": "last-with-url"
+    },
+    {
+      "id": "bootstrap5-escape",
+      "fn": "render",
+      "defs": "list",
+      "name": "list",
+      "view": "breadcrumbs::bootstrap5",
+      "shape": "escape"
+    },
+    {
+      "id": "bootstrap5-falsy",
+      "fn": "render",
+      "defs": "list",
+      "name": "list",
+      "view": "breadcrumbs::bootstrap5",
+      "shape": "falsy"
+    },
+    {
+      "id": "bootstrap5-five",
+      "fn": "render",
+      "defs": "list",
+      "name": "list",
+      "view": "breadcrumbs::bootstrap5",
+      "shape": "five"
+    },
+    {
+      "id": "bootstrap5-unicode",
+      "fn": "render",
+      "defs": "list",
+      "name": "list",
+      "view": "breadcrumbs::bootstrap5",
+      "shape": "unicode"
+    },
+    {
+      "id": "bootstrap5-newline",
+      "fn": "render",
+      "defs": "list",
+      "name": "list",
+      "view": "breadcrumbs::bootstrap5",
+      "shape": "newline"
+    },
+    {
+      "id": "bootstrap5-data",
+      "fn": "render",
+      "defs": "list",
+      "name": "list",
+      "view": "breadcrumbs::bootstrap5",
+      "shape": "data"
+    },
+    {
+      "id": "bulma-empty",
+      "fn": "render",
+      "defs": "list",
+      "name": "list",
+      "view": "breadcrumbs::bulma",
+      "shape": "empty"
+    },
+    {
+      "id": "bulma-single",
+      "fn": "render",
+      "defs": "list",
+      "name": "list",
+      "view": "breadcrumbs::bulma",
+      "shape": "single"
+    },
+    {
+      "id": "bulma-link",
+      "fn": "render",
+      "defs": "list",
+      "name": "list",
+      "view": "breadcrumbs::bulma",
+      "shape": "link"
+    },
+    {
+      "id": "bulma-mixed",
+      "fn": "render",
+      "defs": "list",
+      "name": "list",
+      "view": "breadcrumbs::bulma",
+      "shape": "mixed"
+    },
+    {
+      "id": "bulma-last-with-url",
+      "fn": "render",
+      "defs": "list",
+      "name": "list",
+      "view": "breadcrumbs::bulma",
+      "shape": "last-with-url"
+    },
+    {
+      "id": "bulma-escape",
+      "fn": "render",
+      "defs": "list",
+      "name": "list",
+      "view": "breadcrumbs::bulma",
+      "shape": "escape"
+    },
+    {
+      "id": "bulma-falsy",
+      "fn": "render",
+      "defs": "list",
+      "name": "list",
+      "view": "breadcrumbs::bulma",
+      "shape": "falsy"
+    },
+    {
+      "id": "bulma-five",
+      "fn": "render",
+      "defs": "list",
+      "name": "list",
+      "view": "breadcrumbs::bulma",
+      "shape": "five"
+    },
+    {
+      "id": "bulma-unicode",
+      "fn": "render",
+      "defs": "list",
+      "name": "list",
+      "view": "breadcrumbs::bulma",
+      "shape": "unicode"
+    },
+    {
+      "id": "bulma-newline",
+      "fn": "render",
+      "defs": "list",
+      "name": "list",
+      "view": "breadcrumbs::bulma",
+      "shape": "newline"
+    },
+    {
+      "id": "bulma-data",
+      "fn": "render",
+      "defs": "list",
+      "name": "list",
+      "view": "breadcrumbs::bulma",
+      "shape": "data"
+    },
+    {
+      "id": "foundation6-empty",
+      "fn": "render",
+      "defs": "list",
+      "name": "list",
+      "view": "breadcrumbs::foundation6",
+      "shape": "empty"
+    },
+    {
+      "id": "foundation6-single",
+      "fn": "render",
+      "defs": "list",
+      "name": "list",
+      "view": "breadcrumbs::foundation6",
+      "shape": "single"
+    },
+    {
+      "id": "foundation6-link",
+      "fn": "render",
+      "defs": "list",
+      "name": "list",
+      "view": "breadcrumbs::foundation6",
+      "shape": "link"
+    },
+    {
+      "id": "foundation6-mixed",
+      "fn": "render",
+      "defs": "list",
+      "name": "list",
+      "view": "breadcrumbs::foundation6",
+      "shape": "mixed"
+    },
+    {
+      "id": "foundation6-last-with-url",
+      "fn": "render",
+      "defs": "list",
+      "name": "list",
+      "view": "breadcrumbs::foundation6",
+      "shape": "last-with-url"
+    },
+    {
+      "id": "foundation6-escape",
+      "fn": "render",
+      "defs": "list",
+      "name": "list",
+      "view": "breadcrumbs::foundation6",
+      "shape": "escape"
+    },
+    {
+      "id": "foundation6-falsy",
+      "fn": "render",
+      "defs": "list",
+      "name": "list",
+      "view": "breadcrumbs::foundation6",
+      "shape": "falsy"
+    },
+    {
+      "id": "foundation6-five",
+      "fn": "render",
+      "defs": "list",
+      "name": "list",
+      "view": "breadcrumbs::foundation6",
+      "shape": "five"
+    },
+    {
+      "id": "foundation6-unicode",
+      "fn": "render",
+      "defs": "list",
+      "name": "list",
+      "view": "breadcrumbs::foundation6",
+      "shape": "unicode"
+    },
+    {
+      "id": "foundation6-newline",
+      "fn": "render",
+      "defs": "list",
+      "name": "list",
+      "view": "breadcrumbs::foundation6",
+      "shape": "newline"
+    },
+    {
+      "id": "foundation6-data",
+      "fn": "render",
+      "defs": "list",
+      "name": "list",
+      "view": "breadcrumbs::foundation6",
+      "shape": "data"
+    },
+    {
+      "id": "materialize-empty",
+      "fn": "render",
+      "defs": "list",
+      "name": "list",
+      "view": "breadcrumbs::materialize",
+      "shape": "empty"
+    },
+    {
+      "id": "materialize-single",
+      "fn": "render",
+      "defs": "list",
+      "name": "list",
+      "view": "breadcrumbs::materialize",
+      "shape": "single"
+    },
+    {
+      "id": "materialize-link",
+      "fn": "render",
+      "defs": "list",
+      "name": "list",
+      "view": "breadcrumbs::materialize",
+      "shape": "link"
+    },
+    {
+      "id": "materialize-mixed",
+      "fn": "render",
+      "defs": "list",
+      "name": "list",
+      "view": "breadcrumbs::materialize",
+      "shape": "mixed"
+    },
+    {
+      "id": "materialize-last-with-url",
+      "fn": "render",
+      "defs": "list",
+      "name": "list",
+      "view": "breadcrumbs::materialize",
+      "shape": "last-with-url"
+    },
+    {
+      "id": "materialize-escape",
+      "fn": "render",
+      "defs": "list",
+      "name": "list",
+      "view": "breadcrumbs::materialize",
+      "shape": "escape"
+    },
+    {
+      "id": "materialize-falsy",
+      "fn": "render",
+      "defs": "list",
+      "name": "list",
+      "view": "breadcrumbs::materialize",
+      "shape": "falsy"
+    },
+    {
+      "id": "materialize-five",
+      "fn": "render",
+      "defs": "list",
+      "name": "list",
+      "view": "breadcrumbs::materialize",
+      "shape": "five"
+    },
+    {
+      "id": "materialize-unicode",
+      "fn": "render",
+      "defs": "list",
+      "name": "list",
+      "view": "breadcrumbs::materialize",
+      "shape": "unicode"
+    },
+    {
+      "id": "materialize-newline",
+      "fn": "render",
+      "defs": "list",
+      "name": "list",
+      "view": "breadcrumbs::materialize",
+      "shape": "newline"
+    },
+    {
+      "id": "materialize-data",
+      "fn": "render",
+      "defs": "list",
+      "name": "list",
+      "view": "breadcrumbs::materialize",
+      "shape": "data"
+    },
+    {
+      "id": "tailwind-empty",
+      "fn": "render",
+      "defs": "list",
+      "name": "list",
+      "view": "breadcrumbs::tailwind",
+      "shape": "empty"
+    },
+    {
+      "id": "tailwind-single",
+      "fn": "render",
+      "defs": "list",
+      "name": "list",
+      "view": "breadcrumbs::tailwind",
+      "shape": "single"
+    },
+    {
+      "id": "tailwind-link",
+      "fn": "render",
+      "defs": "list",
+      "name": "list",
+      "view": "breadcrumbs::tailwind",
+      "shape": "link"
+    },
+    {
+      "id": "tailwind-mixed",
+      "fn": "render",
+      "defs": "list",
+      "name": "list",
+      "view": "breadcrumbs::tailwind",
+      "shape": "mixed"
+    },
+    {
+      "id": "tailwind-last-with-url",
+      "fn": "render",
+      "defs": "list",
+      "name": "list",
+      "view": "breadcrumbs::tailwind",
+      "shape": "last-with-url"
+    },
+    {
+      "id": "tailwind-escape",
+      "fn": "render",
+      "defs": "list",
+      "name": "list",
+      "view": "breadcrumbs::tailwind",
+      "shape": "escape"
+    },
+    {
+      "id": "tailwind-falsy",
+      "fn": "render",
+      "defs": "list",
+      "name": "list",
+      "view": "breadcrumbs::tailwind",
+      "shape": "falsy"
+    },
+    {
+      "id": "tailwind-five",
+      "fn": "render",
+      "defs": "list",
+      "name": "list",
+      "view": "breadcrumbs::tailwind",
+      "shape": "five"
+    },
+    {
+      "id": "tailwind-unicode",
+      "fn": "render",
+      "defs": "list",
+      "name": "list",
+      "view": "breadcrumbs::tailwind",
+      "shape": "unicode"
+    },
+    {
+      "id": "tailwind-newline",
+      "fn": "render",
+      "defs": "list",
+      "name": "list",
+      "view": "breadcrumbs::tailwind",
+      "shape": "newline"
+    },
+    {
+      "id": "tailwind-data",
+      "fn": "render",
+      "defs": "list",
+      "name": "list",
+      "view": "breadcrumbs::tailwind",
+      "shape": "data"
+    },
+    {
+      "id": "uikit-empty",
+      "fn": "render",
+      "defs": "list",
+      "name": "list",
+      "view": "breadcrumbs::uikit",
+      "shape": "empty"
+    },
+    {
+      "id": "uikit-single",
+      "fn": "render",
+      "defs": "list",
+      "name": "list",
+      "view": "breadcrumbs::uikit",
+      "shape": "single"
+    },
+    {
+      "id": "uikit-link",
+      "fn": "render",
+      "defs": "list",
+      "name": "list",
+      "view": "breadcrumbs::uikit",
+      "shape": "link"
+    },
+    {
+      "id": "uikit-mixed",
+      "fn": "render",
+      "defs": "list",
+      "name": "list",
+      "view": "breadcrumbs::uikit",
+      "shape": "mixed"
+    },
+    {
+      "id": "uikit-last-with-url",
+      "fn": "render",
+      "defs": "list",
+      "name": "list",
+      "view": "breadcrumbs::uikit",
+      "shape": "last-with-url"
+    },
+    {
+      "id": "uikit-escape",
+      "fn": "render",
+      "defs": "list",
+      "name": "list",
+      "view": "breadcrumbs::uikit",
+      "shape": "escape"
+    },
+    {
+      "id": "uikit-falsy",
+      "fn": "render",
+      "defs": "list",
+      "name": "list",
+      "view": "breadcrumbs::uikit",
+      "shape": "falsy"
+    },
+    {
+      "id": "uikit-five",
+      "fn": "render",
+      "defs": "list",
+      "name": "list",
+      "view": "breadcrumbs::uikit",
+      "shape": "five"
+    },
+    {
+      "id": "uikit-unicode",
+      "fn": "render",
+      "defs": "list",
+      "name": "list",
+      "view": "breadcrumbs::uikit",
+      "shape": "unicode"
+    },
+    {
+      "id": "uikit-newline",
+      "fn": "render",
+      "defs": "list",
+      "name": "list",
+      "view": "breadcrumbs::uikit",
+      "shape": "newline"
+    },
+    {
+      "id": "uikit-data",
+      "fn": "render",
+      "defs": "list",
+      "name": "list",
+      "view": "breadcrumbs::uikit",
+      "shape": "data"
+    },
+    {
+      "id": "json-ld-empty",
+      "fn": "render",
+      "defs": "list",
+      "name": "list",
+      "view": "breadcrumbs::json-ld",
+      "shape": "empty"
+    },
+    {
+      "id": "json-ld-single",
+      "fn": "render",
+      "defs": "list",
+      "name": "list",
+      "view": "breadcrumbs::json-ld",
+      "shape": "single"
+    },
+    {
+      "id": "json-ld-link",
+      "fn": "render",
+      "defs": "list",
+      "name": "list",
+      "view": "breadcrumbs::json-ld",
+      "shape": "link"
+    },
+    {
+      "id": "json-ld-mixed",
+      "fn": "render",
+      "defs": "list",
+      "name": "list",
+      "view": "breadcrumbs::json-ld",
+      "shape": "mixed"
+    },
+    {
+      "id": "json-ld-last-with-url",
+      "fn": "render",
+      "defs": "list",
+      "name": "list",
+      "view": "breadcrumbs::json-ld",
+      "shape": "last-with-url"
+    },
+    {
+      "id": "json-ld-escape",
+      "fn": "render",
+      "defs": "list",
+      "name": "list",
+      "view": "breadcrumbs::json-ld",
+      "shape": "escape"
+    },
+    {
+      "id": "json-ld-image-string",
+      "fn": "render",
+      "defs": "list",
+      "name": "list",
+      "view": "breadcrumbs::json-ld",
+      "shape": "image-string"
+    },
+    {
+      "id": "json-ld-image-nested",
+      "fn": "render",
+      "defs": "list",
+      "name": "list",
+      "view": "breadcrumbs::json-ld",
+      "shape": "image-nested"
+    },
+    {
+      "id": "json-ld-image-number",
+      "fn": "render",
+      "defs": "list",
+      "name": "list",
+      "view": "breadcrumbs::json-ld",
+      "shape": "image-number"
+    },
+    {
+      "id": "json-ld-image-int",
+      "fn": "render",
+      "defs": "list",
+      "name": "list",
+      "view": "breadcrumbs::json-ld",
+      "shape": "image-int"
+    },
+    {
+      "id": "json-ld-image-bool",
+      "fn": "render",
+      "defs": "list",
+      "name": "list",
+      "view": "breadcrumbs::json-ld",
+      "shape": "image-bool"
+    },
+    {
+      "id": "json-ld-image-null",
+      "fn": "render",
+      "defs": "list",
+      "name": "list",
+      "view": "breadcrumbs::json-ld",
+      "shape": "image-null"
+    },
+    {
+      "id": "json-ld-no-url",
+      "fn": "render",
+      "defs": "list",
+      "name": "list",
+      "view": "breadcrumbs::json-ld",
+      "shape": "no-url"
+    },
+    {
+      "id": "custom-view-empty",
+      "fn": "render",
+      "defs": "list",
+      "name": "list",
+      "view": "crumbs",
+      "shape": "empty"
+    },
+    {
+      "id": "custom-view-mixed",
+      "fn": "render",
+      "defs": "list",
+      "name": "list",
+      "view": "crumbs",
+      "shape": "mixed"
+    },
+    {
+      "id": "custom-view-escape",
+      "fn": "render",
+      "defs": "list",
+      "name": "list",
+      "view": "crumbs",
+      "shape": "escape"
+    },
+    {
+      "id": "custom-view-data",
+      "fn": "render",
+      "defs": "list",
+      "name": "list",
+      "view": "crumbs",
+      "shape": "data"
+    }
+  ]
+}

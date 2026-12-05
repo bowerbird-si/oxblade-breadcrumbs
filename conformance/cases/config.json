@@ -1,0 +1,104 @@
+{
+  "cases": [
+    {
+      "id": "defaults",
+      "fn": "config",
+      "probe": "defaults"
+    },
+    {
+      "id": "runtime-view",
+      "fn": "config",
+      "probe": "runtime-view",
+      "view": "crumbs",
+      "defs": "home",
+      "name": "home"
+    },
+    {
+      "id": "generator-class",
+      "fn": "config",
+      "probe": "generate",
+      "app": {
+        "config": {
+          "breadcrumbs.generator-class": "BreadcrumbsOracle\\CustomGenerator"
+        }
+      }
+    },
+    {
+      "id": "generator-binding-default",
+      "fn": "config",
+      "probe": "generator-binding"
+    },
+    {
+      "id": "generator-binding-custom",
+      "fn": "config",
+      "probe": "generator-binding",
+      "app": {
+        "config": {
+          "breadcrumbs.generator-class": "BreadcrumbsOracle\\CustomGenerator"
+        }
+      }
+    },
+    {
+      "id": "manager-class",
+      "fn": "config",
+      "probe": "generate",
+      "app": {
+        "config": {
+          "breadcrumbs.manager-class": "BreadcrumbsOracle\\CustomManager"
+        }
+      }
+    },
+    {
+      "id": "files-single",
+      "fn": "config",
+      "probe": "render",
+      "name": "single-file-test",
+      "app": {
+        "config": {
+          "breadcrumbs.files": "{base}/routes/breadcrumbs.php"
+        }
+      }
+    },
+    {
+      "id": "files-multiple",
+      "fn": "config",
+      "probe": "render",
+      "name": "multiple-file-test",
+      "app": {
+        "config": {
+          "breadcrumbs.files": [
+            "{base}/breadcrumbs/one.php",
+            "{base}/breadcrumbs/two.php"
+          ]
+        }
+      }
+    },
+    {
+      "id": "files-empty",
+      "fn": "config",
+      "probe": "exists",
+      "name": "single-file-test",
+      "app": {
+        "config": {
+          "breadcrumbs.files": []
+        }
+      }
+    },
+    {
+      "id": "files-default",
+      "fn": "config",
+      "probe": "exists",
+      "name": "single-file-test"
+    },
+    {
+      "id": "deferred-loading",
+      "fn": "config",
+      "probe": "deferred",
+      "app": {
+        "config": {
+          "breadcrumbs.files": "{base}/routes/should-not-be-loaded.php"
+        }
+      }
+    }
+  ]
+}

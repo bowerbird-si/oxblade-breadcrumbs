@@ -1,0 +1,449 @@
+{
+  "cases": [
+    {
+      "id": "basic-about",
+      "fn": "generate",
+      "defs": "basic",
+      "routes": "basic",
+      "name": "about"
+    },
+    {
+      "id": "basic-post",
+      "fn": "generate",
+      "defs": "basic",
+      "routes": "basic",
+      "name": "post",
+      "params": [
+        {
+          "id": 123,
+          "title": "Sample Post",
+          "category": {
+            "id": 456,
+            "title": "Sample Category"
+          }
+        }
+      ]
+    },
+    {
+      "id": "no-url",
+      "fn": "generate",
+      "defs": "list",
+      "name": "list",
+      "items": [
+        {
+          "title": "Home"
+        }
+      ]
+    },
+    {
+      "id": "custom-data",
+      "fn": "generate",
+      "defs": "list",
+      "name": "list",
+      "items": [
+        {
+          "title": "Home",
+          "url": "/",
+          "data": {
+            "icon": "home.png"
+          }
+        }
+      ]
+    },
+    {
+      "id": "data-title-url-overwritten",
+      "fn": "generate",
+      "defs": "list",
+      "name": "list",
+      "items": [
+        {
+          "title": "Real title",
+          "url": "/real",
+          "data": {
+            "title": "Ignored",
+            "url": "ignored",
+            "icon": "x"
+          }
+        }
+      ]
+    },
+    {
+      "id": "data-integer-keys-dropped",
+      "fn": "generate",
+      "defs": "list",
+      "name": "list",
+      "items": [
+        {
+          "title": "Home",
+          "data": {
+            "0": "a",
+            "1": "b",
+            "icon": "i"
+          }
+        }
+      ]
+    },
+    {
+      "id": "hooks-page-one",
+      "fn": "generate",
+      "defs": "hooks",
+      "routes": "basic",
+      "name": "home"
+    },
+    {
+      "id": "repeated-push",
+      "fn": "generate",
+      "defs": "ancestors",
+      "name": "category",
+      "params": [
+        {
+          "id": 3,
+          "title": "Category 3",
+          "ancestors": [
+            {
+              "id": 1,
+              "title": "Category 1"
+            },
+            {
+              "id": 2,
+              "title": "Category 2"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "recursive-call",
+      "fn": "generate",
+      "defs": "recursive",
+      "name": "category",
+      "params": [
+        {
+          "id": 3,
+          "title": "Category 3",
+          "parent": {
+            "id": 2,
+            "title": "Category 2",
+            "parent": {
+              "id": 1,
+              "title": "Category 1",
+              "parent": null
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "recursive-call-root",
+      "fn": "generate",
+      "defs": "recursive",
+      "name": "category",
+      "params": [
+        {
+          "id": 1,
+          "title": "Category 1",
+          "parent": null
+        }
+      ]
+    },
+    {
+      "id": "chained-calls",
+      "fn": "generate",
+      "defs": "chain",
+      "name": "blog.index"
+    },
+    {
+      "id": "two-params",
+      "fn": "generate",
+      "defs": "two",
+      "name": "sample",
+      "params": [
+        1,
+        2
+      ]
+    },
+    {
+      "id": "current-flag",
+      "fn": "generate",
+      "defs": "current-flag",
+      "routes": "basic",
+      "name": "post",
+      "params": [
+        {
+          "id": 1,
+          "title": "Post 1"
+        }
+      ]
+    },
+    {
+      "id": "missing-named",
+      "fn": "generate",
+      "defs": "basic",
+      "routes": "basic",
+      "name": "invalid"
+    },
+    {
+      "id": "missing-named-disabled",
+      "fn": "generate",
+      "defs": "basic",
+      "routes": "basic",
+      "name": "invalid",
+      "app": {
+        "config": {
+          "breadcrumbs.invalid-named-breadcrumb-exception": false
+        }
+      }
+    },
+    {
+      "id": "missing-parent",
+      "fn": "generate",
+      "defs": "missing-parent",
+      "name": "child"
+    },
+    {
+      "id": "missing-parent-disabled",
+      "fn": "generate",
+      "defs": "missing-parent",
+      "name": "child",
+      "app": {
+        "config": {
+          "breadcrumbs.invalid-named-breadcrumb-exception": false
+        }
+      }
+    },
+    {
+      "id": "extra-params-ignored",
+      "fn": "generate",
+      "defs": "basic",
+      "routes": "basic",
+      "name": "home",
+      "params": [
+        "unexpected"
+      ]
+    },
+    {
+      "id": "empty-definition",
+      "fn": "generate",
+      "defs": "noop",
+      "name": "noop"
+    },
+    {
+      "id": "hooks-around-empty-root",
+      "fn": "generate",
+      "defs": "empty-root",
+      "routes": "basic",
+      "name": "home"
+    },
+    {
+      "id": "hooks-before-missing-root",
+      "fn": "generate",
+      "defs": "empty-root",
+      "routes": "basic",
+      "name": "invalid"
+    },
+    {
+      "id": "hooks-before-missing-root-disabled",
+      "fn": "generate",
+      "defs": "empty-root",
+      "routes": "basic",
+      "name": "invalid",
+      "app": {
+        "config": {
+          "breadcrumbs.invalid-named-breadcrumb-exception": false
+        }
+      }
+    },
+    {
+      "id": "deep-chain-40",
+      "fn": "generate",
+      "defs": "deep",
+      "name": "level40"
+    },
+    {
+      "id": "exists-named",
+      "fn": "exists",
+      "defs": "basic",
+      "routes": "basic",
+      "name": "blog"
+    },
+    {
+      "id": "exists-missing",
+      "fn": "exists",
+      "defs": "basic",
+      "routes": "basic",
+      "name": "nope"
+    },
+    {
+      "id": "exists-null-without-route",
+      "fn": "exists",
+      "defs": "basic",
+      "routes": "basic"
+    },
+    {
+      "id": "exists-null-finds-404",
+      "fn": "exists",
+      "defs": "errors-404",
+      "routes": "basic"
+    },
+    {
+      "id": "current-ignores-flag",
+      "fn": "set-current-route",
+      "defs": "current-flag",
+      "routes": "basic",
+      "name": "post",
+      "params": [
+        {
+          "id": 1,
+          "title": "Post 1"
+        }
+      ],
+      "then": "current"
+    },
+    {
+      "id": "current-last-wins",
+      "fn": "set-current-route",
+      "defs": "basic",
+      "routes": "basic",
+      "name": "post",
+      "params": [
+        {
+          "id": 123,
+          "title": "Sample Post",
+          "category": {
+            "id": 456,
+            "title": "Sample Category"
+          }
+        }
+      ],
+      "then": "current"
+    },
+    {
+      "id": "current-null-flag",
+      "fn": "set-current-route",
+      "defs": "flags",
+      "name": "flags",
+      "params": [
+        null
+      ],
+      "then": "current"
+    },
+    {
+      "id": "current-zero-flag",
+      "fn": "set-current-route",
+      "defs": "flags",
+      "name": "flags",
+      "params": [
+        0
+      ],
+      "then": "current"
+    },
+    {
+      "id": "current-string-zero-flag",
+      "fn": "set-current-route",
+      "defs": "flags",
+      "name": "flags",
+      "params": [
+        "0"
+      ],
+      "then": "current"
+    },
+    {
+      "id": "current-false-flag",
+      "fn": "set-current-route",
+      "defs": "flags",
+      "name": "flags",
+      "params": [
+        false
+      ],
+      "then": "current"
+    },
+    {
+      "id": "current-empty",
+      "fn": "set-current-route",
+      "defs": "noop",
+      "name": "noop",
+      "then": "current"
+    },
+    {
+      "id": "set-current-route",
+      "fn": "set-current-route",
+      "defs": "two",
+      "name": "sample",
+      "params": [
+        1,
+        2
+      ]
+    },
+    {
+      "id": "set-current-route-render",
+      "fn": "set-current-route",
+      "defs": "two",
+      "name": "sample",
+      "params": [
+        1,
+        2
+      ],
+      "then": "render"
+    },
+    {
+      "id": "set-current-route-params-discarded",
+      "fn": "set-current-route",
+      "defs": "two",
+      "name": "sample",
+      "params": [
+        1,
+        2
+      ],
+      "with": [
+        "ignored"
+      ]
+    },
+    {
+      "id": "set-current-route-clear",
+      "fn": "set-current-route-clear",
+      "defs": "two",
+      "name": "sample",
+      "params": [
+        1,
+        2
+      ]
+    },
+    {
+      "id": "page-in-blade",
+      "fn": "set-current-route",
+      "defs": "page",
+      "routes": "page",
+      "name": "page",
+      "params": [
+        3
+      ],
+      "then": "view",
+      "view": "page"
+    },
+    {
+      "id": "section-in-blade",
+      "fn": "set-current-route",
+      "defs": "page",
+      "routes": "page",
+      "name": "page",
+      "params": [
+        3
+      ],
+      "then": "view",
+      "view": "section"
+    },
+    {
+      "id": "loop-over-generate",
+      "fn": "view",
+      "view": "loop",
+      "defs": "basic",
+      "routes": "basic"
+    },
+    {
+      "id": "render-default-home",
+      "fn": "render-default",
+      "defs": "home",
+      "name": "home"
+    }
+  ]
+}
