@@ -53,8 +53,9 @@ fn search(trail: &mut Trail, params: &Params<'_>) -> Result<(), Error> {
 ```
 
 `push_with` is PHP's `push($title, $url, $data)`. A view receives each breadcrumb as an object with the custom
-data first, then `title` and `url`, so a template reads `breadcrumb.title`, `breadcrumb.url` and
-`breadcrumb.icon`. Data keys named `title` or `url` are dropped: PHP overwrites them with the arguments.
+data, then `title` and `url`, so a template reads `breadcrumb.title`, `breadcrumb.url` and
+`breadcrumb.icon`. As in PHP, a data key named `title` or `url` keeps its place and takes the argument's
+value, and a key that is an integer, such as `"2"`, is numbered from zero in its order.
 
 A breadcrumb without a URL, and a URL of `""` or `"0"`, is a page that does not link. The bundled views print it
 as plain text.

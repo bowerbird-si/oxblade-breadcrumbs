@@ -5,7 +5,7 @@ and print the trail of the second with the bundled Bootstrap 5 view.
 
 ## Prerequisites
 
-An application on `laravel-rust` 0.2 with `oxblade-laravel` 0.3 as its view engine, so that `.blade.html` files
+An application on `laravel-rust` 0.2 with `oxblade-laravel` 0.5 as its view engine, so that `.blade.html` files
 render through oxblade. Rust 1.99 or newer is needed.
 
 ## Install
@@ -15,7 +15,7 @@ The crate is not released yet. Until the first release, install it from Git:
 ```toml
 [dependencies]
 oxblade-breadcrumbs = { git = "https://github.com/bowerbird-si/oxblade-breadcrumbs" }
-oxblade-laravel = "0.3"
+oxblade-laravel = "0.5"
 ```
 
 ## A first trail

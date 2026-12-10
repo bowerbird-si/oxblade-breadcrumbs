@@ -1,0 +1,56 @@
+tagline = "Breadcrumb trails for Laravel for Rust, rendered with oxblade."
+lead = "Port of diglactic/laravel-breadcrumbs 10.1.0. Define each page's trail once, with parents and parameters, and render it with one of eight bundled views whose HTML matches PHP's byte for byte, with a view of your own, or as JSON-LD for search engines. 204 fixtures that PHP generated compare the two."
+install = "cargo add oxblade-breadcrumbs --git https://github.com/bowerbird-si/oxblade-breadcrumbs"
+
+[[feature]]
+title = "The same trail as PHP"
+text = "40 of the PHP package's 58 abilities behave as PHP does, each checked against a fixture that PHP 8.4 generated. The other 18 are documented differences."
+
+[[feature]]
+title = "Eight bundled views"
+text = "`bootstrap4`, `bootstrap5`, `bulma`, `foundation6`, `materialize`, `tailwind`, `uikit` and `json-ld`, whose output matches PHP's byte for byte."
+
+[[feature]]
+title = "Definitions with parents and parameters"
+text = "Register a closure per page. `parent` adds the pages above it, parameters arrive as JSON, and `before` and `after` hooks run around every trail."
+
+[[feature]]
+title = "Bound to the current route"
+text = "A definition named after a route's handler is found without a name, so one line in the layout gives every page its trail."
+
+[[feature]]
+title = "From Rust or from a template"
+text = "`Breadcrumbs::render` in a handler, `{{ breadcrumbs::render() }}` in an oxblade view, with the same definitions."
+
+[[feature]]
+title = "Bounded work"
+text = "Parents may nest 32 levels deep and the helpers may render views 8 levels inside each other; a cycle ends in an error."
+
+[[example]]
+title = "Define two pages and render the second"
+text = "Register definitions once, then build the trail by name."
+lang = "rust"
+code = """
+use oxblade_breadcrumbs::{Breadcrumbs, Params, Trail};
+
+let breadcrumbs = Breadcrumbs::new();
+breadcrumbs.for_("home", |trail: &mut Trail, _: &Params| {
+    trail.push_link("Home", "/");
+    Ok(())
+})?;
+breadcrumbs.for_("blog", |trail: &mut Trail, _: &Params| {
+    trail.parent("home", &[])?.push_link("Blog", "/blog");
+    Ok(())
+})?;
+
+let trail = breadcrumbs.generate(Some("blog"), &[])?;
+assert_eq!(trail[1].title, "Blog");
+"""
+
+[[example]]
+title = "Every page, from one line in the layout"
+text = "A definition named after a route's handler is found by the current route."
+lang = "blade"
+code = """
+{{ breadcrumbs::render() }}
+"""

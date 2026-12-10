@@ -1,12 +1,13 @@
 # oxblade-breadcrumbs
 
-Breadcrumb trails for Laravel for Rust, rendered with oxblade. This is a port of
-[diglactic/laravel-breadcrumbs](https://github.com/diglactic/laravel-breadcrumbs) 10.1: you define a trail for each
-page, each page after its parents', and render it with a bundled view or one of your own. Community package, not
-affiliated with Laravel.
+Breadcrumb trails for Laravel for Rust, rendered with oxblade. Define a trail once for each page, and every page
+that names it gets the same breadcrumbs.
 
-You define a trail once, as code, and every page that names it gets the same breadcrumbs. Eight views come with the
-package, Bootstrap 5 by default, and their HTML matches PHP's byte for byte.
+Community package, not affiliated with Laravel.
+
+This is a port of [diglactic/laravel-breadcrumbs](https://github.com/diglactic/laravel-breadcrumbs) 10.1: you define
+a trail as code, each page after its parents', and render it with a bundled view or one of your own. Eight views
+come with the package, Bootstrap 5 by default, and their HTML matches PHP's byte for byte.
 
 | If you want to… | Read |
 | --- | --- |
@@ -21,4 +22,4 @@ package, Bootstrap 5 by default, and their HTML matches PHP's byte for byte.
 | Know what the package trusts and what it leaves to you | [Security](security.md) |
 
 The [README](https://github.com/bowerbird-si/oxblade-breadcrumbs#readme) shows the parity table: 40 of the PHP
-package's 58 abilities are covered by tests against fixtures PHP generated, and 18 differ on purpose.
+package's 58 abilities behave as PHP does, each checked against fixtures PHP generated, and 18 differ on purpose.

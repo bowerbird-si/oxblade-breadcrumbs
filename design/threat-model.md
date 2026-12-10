@@ -52,4 +52,3 @@ the package reads.
   successful result parses as JSON and contains neither `<` nor `</`.
 - `fuzz/fuzz_targets/route_names.rs`: arbitrary domain and URI patterns into the parameter-name parser; it must
   not panic.
-- `fuzz/fuzz_targets/template_params.rs`: arbitrary template values into the parameter conversion.

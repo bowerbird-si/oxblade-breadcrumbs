@@ -53,8 +53,8 @@ fn list(trail: &mut Trail, params: &Params<'_>) -> Result<(), Error> {
 
 For `/photos/{category}/{page?}`, a request to `/photos/nature` gives `["nature", null]`.
 
-A bound model is not among them: Laravel for Rust keeps models on the handler, not on the route. Load the model in
-the handler and pass it to a named call, as [the next section](#pass-a-model) shows.
+A bound model is not among them: Laravel for Rust keeps models on the handler, not on the route. A handler
+that loads one can still make a named call, as [Pass a parameter](#pass-a-parameter) shows.
 
 ## Capture the route
 
@@ -143,8 +143,8 @@ request or a call to `clear_current_route`:
 ```rust
 use oxblade_breadcrumbs::Breadcrumbs;
 
-fn preview(breadcrumbs: &Breadcrumbs, photo: &serde_json::Value) {
-    breadcrumbs.set_current_route("photos::show", std::slice::from_ref(photo));
+fn preview(breadcrumbs: &Breadcrumbs, id: &str) {
+    breadcrumbs.set_current_route("photos::show", &[serde_json::json!(id)]);
     // ... every route-bound call of this request renders `photos::show`
     breadcrumbs.clear_current_route();
 }
@@ -156,3 +156,5 @@ the same process.
 ## Next
 
 [Views](views.md) shows the bundled views, your own view and JSON-LD.
+
+[Cookbook](cookbook.md) puts this to work, with one layout for every page.

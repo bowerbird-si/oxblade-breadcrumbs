@@ -88,7 +88,8 @@ One crate `oxblade-breadcrumbs`: `laravel-rust = { version = "0.2", default-feat
 ### 4.1 Core (tested without an application)
 
 - `Breadcrumb { title: String, url: Option<String>, data: Map<String, Value> }` and `to_value()`: data keys in
-  order, `title` and `url` overwriting in place, string keys only, as PHP's object cast leaves them.
+  order, `title` and `url` overwriting in place, integer keys numbered from zero in their order, as PHP's
+  `array_merge` leaves them.
 - Parameters are JSON: `Params<'a>` wraps `&'a [serde_json::Value]`. Callers pass `&[json!(post)]`, `&[json!("1")]`
   or `&[]`. A definition reads `params.string(0)?`, `params.value(0)?` or `params.typed::<Post>(0)?`
   (deserialized). Template calls, route parameters and overrides use the same representation.
@@ -206,8 +207,7 @@ tags, a second provider, a child provider, the alias, an application view overri
 URLs and data from route parameters and users; JSON inside a `script` element; URL schemes left to the application,
 as in PHP; a stored full URL and parameters travelling into queue payloads and being ignored off-request; nested
 renders bounded by the engine's depth limit; the parent depth cap. Fuzz targets: the JSON-LD document builder with
-the encoder, the route-pattern name parser, and the template-value conversion. The packaged crate is checked to
-contain the views and `NOTICE`.
+the encoder, and the route-pattern name parser. The packaged crate is checked to contain the views and `NOTICE`.
 
 ## 9. Build order
 
