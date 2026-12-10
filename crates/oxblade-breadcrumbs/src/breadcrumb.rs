@@ -95,12 +95,15 @@ impl Breadcrumb {
     /// The object's fields in PHP's order: each data key in its place, and `title` and `url`
     /// where the data key they overwrite was, or after the data.
     fn fields(&self) -> impl Iterator<Item = Field<'_>> {
+        // `title` and `url` are never data keys: a map changed since `new` cannot add one.
+        let kept = |(key, _): &(&String, &Value)| *key != "title" && *key != "url";
+        let len = self.data.iter().filter(kept).count();
         // A field that overwrites no data key, or whose key is gone since `data` is public, goes
         // after all of them, `title` before `url`.
-        let order = |field: usize| {
+        let order = move |field: usize| {
             self.placed[field]
-                .filter(|at| at / 2 <= self.data.len())
-                .unwrap_or(2 * self.data.len() + field)
+                .filter(|at| at / 2 <= len)
+                .unwrap_or(2 * len + field)
         };
         let (first, second) = if order(0) <= order(1) { (0, 1) } else { (1, 0) };
         let overwritten = move |place: usize| {
@@ -110,9 +113,10 @@ impl Breadcrumb {
         };
         self.data
             .iter()
+            .filter(kept)
             .enumerate()
             .flat_map(move |(place, (key, value))| overwritten(place).chain([Field::Data(key, value)]))
-            .chain(overwritten(self.data.len()))
+            .chain(overwritten(len))
     }
 }
 

@@ -303,6 +303,18 @@ fn a_breadcrumb_keeps_its_title_and_url_when_its_data_changes() {
     assert_eq!(text(&second), r#"{"icon":"x","title":"Page","url":"/page"}"#);
     second.data.clear();
     assert_eq!(text(&second), r#"{"title":"Page","url":"/page"}"#);
+
+    // A `title` or `url` put into the data since is not a data key: they cannot replace the
+    // fields, nor be printed twice.
+    let mut third = crumb(
+        "Page",
+        Some("/page"),
+        &[("title", json!("Ignored")), ("icon", json!("x"))],
+    );
+    third.data.insert("title".to_owned(), json!("other"));
+    third.data.insert("url".to_owned(), json!("/other"));
+    assert_eq!(text(&third), r#"{"title":"Page","icon":"x","url":"/page"}"#);
+    assert_eq!(third.to_value()["title"], json!("Page"));
 }
 
 /// The PHP view reads each breadcrumb loosely, and so does the document built from JSON.
@@ -331,5 +343,34 @@ fn json_ld_of_reads_any_json_like_the_php_view() {
             { "@type": "ListItem", "position": 3, "item": { "@id": full_url, "name": null, "image": null } },
             { "@type": "ListItem", "position": 4, "item": { "@id": "0.0", "name": null, "image": null } },
         ])
+    );
+}
+
+#[test]
+fn json_ld_of_counts_an_objects_values_from_their_keys() {
+    let full_url = "http://localhost/page?q=1";
+    let document = |crumbs: Value| {
+        serde_json::from_str::<Value>(&json_ld_of(&crumbs, full_url)).unwrap()["itemListElement"].clone()
+    };
+    let item = |position: i64, name: &str| json!({ "@type": "ListItem", "position": position, "item": { "@id": full_url, "name": name, "image": null } });
+
+    // PHP's `foreach` hands the loop an object's keys, and the view prints `$i + 1`.
+    assert_eq!(
+        document(json!({ "-2": { "title": "Y" }, "7": { "title": "X" } })),
+        json!([item(-1, "Y"), item(8, "X")])
+    );
+    // A key that is not an integer fails PHP with a `TypeError`: there is no document to print.
+    assert_eq!(json_ld_of(&json!({ "a": { "title": "X" } }), full_url), "");
+    assert_eq!(
+        json_ld_of(
+            &json!({ "1": { "title": "X" }, "01": { "title": "Y" } }),
+            full_url
+        ),
+        ""
+    );
+    // A sum too large for an integer is a float, as in PHP.
+    assert_eq!(
+        document(json!({ "9223372036854775807": { "title": "X" } }))[0]["position"].as_f64(),
+        Some(9223372036854775808.0)
     );
 }
