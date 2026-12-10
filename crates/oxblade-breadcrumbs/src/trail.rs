@@ -42,28 +42,22 @@ impl Trail<'_> {
 
     /// Adds a breadcrumb without a URL: PHP `Generator::push($title)`.
     pub fn push(&mut self, title: impl Into<String>) -> &mut Self {
-        self.crumbs.push(Breadcrumb {
-            title: title.into(),
-            url: None,
-            data: Map::new(),
-        });
+        self.crumbs.push(Breadcrumb::new(title, None, Map::new()));
         self
     }
 
     /// Adds a linked breadcrumb: PHP `Generator::push($title, $url)`.
     pub fn push_link(&mut self, title: impl Into<String>, url: impl Into<String>) -> &mut Self {
-        self.crumbs.push(Breadcrumb {
-            title: title.into(),
-            url: Some(url.into()),
-            data: Map::new(),
-        });
+        self.crumbs
+            .push(Breadcrumb::new(title, Some(url.into()), Map::new()));
         self
     }
 
     /// Adds a breadcrumb with custom data: PHP `Generator::push($title, $url, $data)`.
     ///
-    /// Data keys named `title` or `url` are dropped, as PHP overwrites them with the arguments.
-    /// For a link without data, [`push_link`](Self::push_link) takes the URL as text.
+    /// As in PHP, `title` and `url` take the place of data keys of the same name, and a key
+    /// given twice keeps its place with the last value. For a link without data,
+    /// [`push_link`](Self::push_link) takes the URL as text.
     pub fn push_with<K: Into<String>>(
         &mut self,
         title: impl Into<String>,
@@ -72,10 +66,7 @@ impl Trail<'_> {
     ) -> &mut Self {
         let mut fields = Map::new();
         for (key, value) in data {
-            let key = key.into();
-            if key != "title" && key != "url" {
-                fields.insert(key, value);
-            }
+            fields.insert(key.into(), value);
         }
         self.crumbs.push(Breadcrumb::new(title, url, fields));
         self

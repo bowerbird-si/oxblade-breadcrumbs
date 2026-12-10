@@ -5,22 +5,91 @@
 use std::sync::Arc;
 
 use oxblade_breadcrumbs::{
-    Breadcrumb, Breadcrumbs, BreadcrumbsConfig, Definitions, Error, Generator, MAX_PARENT_DEPTH,
-    Params, Trail,
-    TrailGenerator, json_ld, parameter_names,
+    Breadcrumb, Breadcrumbs, BreadcrumbsConfig, Definitions, Error, Generator, MAX_PARENT_DEPTH, Params,
+    Trail, TrailGenerator, json_ld, parameter_names,
 };
 use serde_json::{Map, Value, json};
 
 #[test]
 fn push_adds_a_breadcrumb_with_its_data_before_title_and_url() {
     let mut trail = Trail::detached();
-    trail
-        .push_link("Home", "/")
-        .push("About")
-        .push_with("Home", Some("/real".to_owned()), [("title", json!("Ignored")), ("icon", json!("x"))]);
+    trail.push_link("Home", "/").push("About").push_with(
+        "Home",
+        Some("/real".to_owned()),
+        [("title", json!("Ignored")), ("icon", json!("x"))],
+    );
     assert_eq!(trail.crumbs().len(), 3);
-    assert_eq!(trail.crumbs()[2].to_value(), json!({ "icon": "x", "title": "Home", "url": "/real" }));
-    assert_eq!(json!(trail.crumbs()[2]), json!({ "icon": "x", "title": "Home", "url": "/real" }));
+    assert_eq!(
+        trail.crumbs()[2].to_value(),
+        json!({ "icon": "x", "title": "Home", "url": "/real" })
+    );
+    assert_eq!(
+        json!(trail.crumbs()[2]),
+        json!({ "icon": "x", "title": "Home", "url": "/real" })
+    );
+}
+
+/// PHP's `(object) array_merge($data, ['title' => .., 'url' => ..])`: a data key named `title`
+/// or `url` keeps its place, with the argument's value. These are the orders PHP prints.
+#[test]
+fn title_and_url_take_the_place_of_the_data_keys_they_overwrite() {
+    let mut trail = Trail::detached();
+    trail
+        .push_with(
+            "T",
+            Some("/u".to_owned()),
+            [
+                ("title", json!("Ignored")),
+                ("url", json!("ignored")),
+                ("icon", json!("x")),
+            ],
+        )
+        .push_with(
+            "T",
+            Some("/u".to_owned()),
+            [
+                ("url", json!("ignored")),
+                ("icon", json!("x")),
+                ("title", json!("Ignored")),
+            ],
+        )
+        // A key given twice keeps its place with the last value, as in a PHP array literal.
+        .push_with("T", None, [("icon", json!("first")), ("icon", json!("x"))]);
+    assert_eq!(
+        serde_json::to_string(&trail.crumbs()).unwrap(),
+        concat!(
+            r#"[{"title":"T","url":"/u","icon":"x"},"#,
+            r#"{"url":"/u","icon":"x","title":"T"},"#,
+            r#"{"icon":"x","title":"T","url":null}]"#
+        )
+    );
+    assert_eq!(trail.crumbs()[0].data.keys().collect::<Vec<_>>(), ["icon"]);
+    assert_eq!(trail.crumbs()[0].get("title"), None);
+}
+
+/// PHP numbers the integer keys of an array from zero, in their order. `"-0"`, `"+1"`, `"1.5"`
+/// and `" 1"` are strings, as PHP's `[$key => ..]` keeps them.
+#[test]
+fn integer_keys_are_numbered_from_zero_in_their_order() {
+    let crumb = crumb(
+        "T",
+        Some("/u"),
+        &[
+            ("2", json!("b")),
+            ("icon", json!("i")),
+            ("0", json!("a")),
+            ("08", json!("text")),
+            ("9223372036854775807", json!("max")),
+        ],
+    );
+    assert_eq!(
+        serde_json::to_string(&json!(crumb)).unwrap(),
+        concat!(
+            r#"{"0":"b","icon":"i","1":"a","08":"text","2":"max","#,
+            r#""title":"T","url":"/u"}"#
+        )
+    );
+    assert_eq!(crumb.get("2"), Some(&json!("max")));
 }
 
 #[test]
@@ -31,8 +100,14 @@ fn params_are_read_by_position() {
     assert_eq!(params.string(0).unwrap(), "a");
     assert_eq!(params.typed::<i64>(1).unwrap(), 1);
     assert!(matches!(params.string(1), Err(Error::NotAString { index: 1 })));
-    assert!(matches!(params.value(2), Err(Error::MissingParameter { index: 2 })));
-    assert!(matches!(params.typed::<String>(1), Err(Error::WrongParameter { index: 1, .. })));
+    assert!(matches!(
+        params.value(2),
+        Err(Error::MissingParameter { index: 2 })
+    ));
+    assert!(matches!(
+        params.typed::<String>(1),
+        Err(Error::WrongParameter { index: 1, .. })
+    ));
     assert!(Params::default().is_empty());
 }
 
@@ -46,11 +121,16 @@ fn a_parent_without_a_definition_fails() {
 #[test]
 fn for_rejects_a_name_twice() {
     let breadcrumbs = Breadcrumbs::new();
-    breadcrumbs.for_("home", |_: &mut Trail, _: &Params| Ok(())).unwrap();
+    breadcrumbs
+        .for_("home", |_: &mut Trail, _: &Params| Ok(()))
+        .unwrap();
     let error = breadcrumbs
         .for_("home", |_: &mut Trail, _: &Params| Ok(()))
         .unwrap_err();
-    assert_eq!(error.to_string(), "Breadcrumb name \"home\" has already been registered");
+    assert_eq!(
+        error.to_string(),
+        "Breadcrumb name \"home\" has already been registered"
+    );
 }
 
 #[test]
@@ -64,7 +144,9 @@ fn a_trail_keeps_the_definitions_it_started_with() {
         })
         .unwrap();
     let definitions = Definitions::default();
-    let trail = TrailGenerator.generate(&definitions, "a", &Params::default()).unwrap_err();
+    let trail = TrailGenerator
+        .generate(&definitions, "a", &Params::default())
+        .unwrap_err();
     assert!(matches!(trail, Error::InvalidBreadcrumb { name, route_bound: false } if name == "a"));
     assert!(breadcrumbs.definitions().contains("a"));
     assert_eq!(breadcrumbs.definitions().names(), ["a"]);
@@ -74,17 +156,15 @@ fn a_trail_keeps_the_definitions_it_started_with() {
 fn another_generator_replaces_the_trail() {
     struct Fixed;
     impl Generator for Fixed {
-        fn generate(
-            &self,
-            _: &Definitions,
-            _: &str,
-            _: &Params<'_>,
-        ) -> Result<Vec<Breadcrumb>, Error> {
+        fn generate(&self, _: &Definitions, _: &str, _: &Params<'_>) -> Result<Vec<Breadcrumb>, Error> {
             Ok(vec![Breadcrumb::new("Fixed", None, Map::new())])
         }
     }
     let breadcrumbs = Breadcrumbs::with_generator(Arc::new(Fixed));
-    assert_eq!(json!(breadcrumbs.generate(Some("anything"), &[]).unwrap()), json!([{ "title": "Fixed", "url": null }]));
+    assert_eq!(
+        json!(breadcrumbs.generate(Some("anything"), &[]).unwrap()),
+        json!([{ "title": "Fixed", "url": null }])
+    );
 }
 
 #[test]
@@ -110,7 +190,11 @@ fn parameter_names_follow_the_route_pattern_grammar() {
 #[test]
 fn json_ld_takes_the_url_or_the_full_url_and_the_image() {
     let crumbs = vec![
-        crumb("Home", Some("http://localhost"), &[("image", json!({"url": "http://localhost/i.png"}))]),
+        crumb(
+            "Home",
+            Some("http://localhost"),
+            &[("image", json!({"url": "http://localhost/i.png"}))],
+        ),
         crumb("Now", Some(""), &[]),
         crumb("Zero", Some("0"), &[]),
     ];
@@ -123,7 +207,10 @@ fn json_ld_takes_the_url_or_the_full_url_and_the_image() {
             "{\"@type\":\"ListItem\",\"position\":3,\"item\":{\"@id\":\"http:\\/\\/localhost\\/now\",\"name\":\"Zero\",\"image\":null}}]}"
         )
     );
-    assert_eq!(json_ld(&[], "http://localhost"), "{\"@context\":\"https:\\/\\/schema.org\",\"@type\":\"BreadcrumbList\",\"itemListElement\":[]}");
+    assert_eq!(
+        json_ld(&[], "http://localhost"),
+        "{\"@context\":\"https:\\/\\/schema.org\",\"@type\":\"BreadcrumbList\",\"itemListElement\":[]}"
+    );
 }
 
 #[test]
@@ -141,15 +228,20 @@ fn crumb(title: &str, url: Option<&str>, data: &[(&str, Value)]) -> Breadcrumb {
     Breadcrumb::new(
         title,
         url.map(str::to_owned),
-        data.iter().map(|(key, value)| ((*key).to_owned(), value.clone())).collect(),
+        data.iter()
+            .map(|(key, value)| ((*key).to_owned(), value.clone()))
+            .collect(),
     )
 }
 
 #[test]
 fn the_defaults_match_php() {
     let document: Value = serde_json::from_str(
-        &std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/../../conformance/fixtures/config.json"))
-            .unwrap(),
+        &std::fs::read_to_string(concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/../../conformance/fixtures/config.json"
+        ))
+        .unwrap(),
     )
     .unwrap();
     let php = document["cases"]

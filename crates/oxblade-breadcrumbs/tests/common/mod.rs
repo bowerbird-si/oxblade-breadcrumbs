@@ -2,22 +2,26 @@
 //! same definition sets, routes and handlers as `conformance/php/generate.php`, and the fixtures.
 #![allow(dead_code, missing_docs, clippy::unwrap_used, clippy::expect_used)]
 
-use std::{collections::HashMap, path::Path, sync::{Arc, LazyLock, Mutex}};
+use std::{
+    collections::HashMap,
+    path::Path,
+    sync::{Arc, LazyLock, Mutex},
+};
 
 use laravel::{
     Application,
     config::Config,
     container::{Container, Inject},
     foundation::ServiceProvider,
-    http::{middleware, Request, Response},
+    http::{Request, Response, middleware},
     routing::{Router, Routing},
     testing::MakesHttpRequests,
     view::View,
 };
 use oxblade::encode::JsonFlags;
 use oxblade_breadcrumbs::{
-    Breadcrumb, Breadcrumbs, BreadcrumbsConfig, BreadcrumbsServiceProvider, Definitions, Error,
-    Generator, Params, Trail,
+    Breadcrumb, Breadcrumbs, BreadcrumbsConfig, BreadcrumbsServiceProvider, Definitions, Error, Generator,
+    Params, Trail,
 };
 use oxblade_laravel::{BladeEngine, BladeServiceProvider};
 use serde_json::{Value, json};
@@ -77,7 +81,9 @@ macro_rules! pages {
 /// Routes whose handler runs the case's script.
 mod pages {
     use super::*;
-    pages!(home, page, items, opt, domain, child, noop, invalid, bound, shared, fallback, probe);
+    pages!(
+        home, page, items, opt, domain, child, noop, invalid, bound, shared, fallback, probe
+    );
 }
 
 /// Routes that only give URLs to definitions. They are never requested.
@@ -170,7 +176,10 @@ fn write_views(root: &Path, override_breadcrumbs: bool) {
     let write = |name: &str, body: &str| std::fs::write(views.join(name), body).unwrap();
     write("page.blade.html", "<main>{{ breadcrumbs::render() }}</main>\n");
     write("static.blade.html", "<main>{{ breadcrumbs::render() }}</main>\n");
-    write("layout.blade.html", "<html><body>@yield('crumbs')</body></html>\n");
+    write(
+        "layout.blade.html",
+        "<html><body>@yield('crumbs')</body></html>\n",
+    );
     write(
         "section.blade.html",
         "@extends('layout')\n@section('crumbs')\n    {{ breadcrumbs::render() }}\n@endsection\n",
@@ -243,7 +252,9 @@ impl Case {
     }
 
     pub fn app_config(&self, key: &str) -> Option<&Value> {
-        self.get("app").and_then(|app| app.get("config")).and_then(|values| values.get(key))
+        self.get("app")
+            .and_then(|app| app.get("config"))
+            .and_then(|values| values.get(key))
     }
 
     /// The case's `app.config`, the `breadcrumbs.*` keys as a configuration.
@@ -273,7 +284,9 @@ impl Case {
             .and_then(Value::as_array)
             .is_some_and(|providers| {
                 providers.iter().any(|provider| {
-                    provider.as_str().is_some_and(|provider| provider.ends_with("OtherPackageProvider"))
+                    provider
+                        .as_str()
+                        .is_some_and(|provider| provider.ends_with("OtherPackageProvider"))
                 })
             })
     }
@@ -315,10 +328,9 @@ pub fn custom(data: Value) -> Case {
 static FIXTURE: LazyLock<HashMap<String, Value>> = LazyLock::new(|| {
     let mut fixtures = HashMap::new();
     for group in ["generate", "render", "route", "exceptions", "config", "provider"] {
-        let document: Value = serde_json::from_str(
-            &std::fs::read_to_string(format!("{FIXTURES}/{group}.json")).unwrap(),
-        )
-        .unwrap();
+        let document: Value =
+            serde_json::from_str(&std::fs::read_to_string(format!("{FIXTURES}/{group}.json")).unwrap())
+                .unwrap();
         for entry in document["cases"].as_array().unwrap() {
             fixtures.insert(entry["id"].as_str().unwrap().to_owned(), entry.clone());
         }
@@ -338,16 +350,27 @@ pub fn assert_matches(id: &str, result: &Result<Value, Error>) {
     match (&expected["exception"], result) {
         (exception, Err(error)) if !exception.is_null() => {
             let (class, message) = describe(error);
-            assert_eq!(format!("{NAMESPACE}{class}"), exception["class"].as_str().unwrap(), "{id}: class");
+            assert_eq!(
+                format!("{NAMESPACE}{class}"),
+                exception["class"].as_str().unwrap(),
+                "{id}: class"
+            );
             if !matches!(error, Error::ViewNotSet) {
                 assert_eq!(message, exception["message"].as_str().unwrap(), "{id}: message");
             }
         }
         (_, Ok(value)) => {
-            assert!(expected["exception"].is_null(), "{id}: PHP failed with {}", expected["exception"]);
+            assert!(
+                expected["exception"].is_null(),
+                "{id}: PHP failed with {}",
+                expected["exception"]
+            );
             assert_eq!(value, &expected["out"], "{id}");
         }
-        (_, Err(error)) => panic!("{id}: PHP produced {}, the port failed with {error}", expected["out"]),
+        (_, Err(error)) => panic!(
+            "{id}: PHP produced {}, the port failed with {error}",
+            expected["out"]
+        ),
     }
 }
 
@@ -436,19 +459,17 @@ fn register(routes: &mut Router, which: Routes, probe: bool) {
         Routes::Redirect(uri) => {
             routes.redirect(&uri, "/nowhere");
         }
-        Routes::Named(name, uri) => {
-            match name {
-                "child" => {
-                    routes.get(&uri, pages::child);
-                }
-                "noop" => {
-                    routes.get(&uri, pages::noop);
-                }
-                _ => {
-                    routes.get(&uri, pages::invalid);
-                }
+        Routes::Named(name, uri) => match name {
+            "child" => {
+                routes.get(&uri, pages::child);
             }
-        }
+            "noop" => {
+                routes.get(&uri, pages::noop);
+            }
+            _ => {
+                routes.get(&uri, pages::invalid);
+            }
+        },
         Routes::Shared => {
             routes.get("/first", pages::shared);
             routes.get("/second", pages::shared);
@@ -570,7 +591,11 @@ pub async fn get(world: &World, uri: &str) -> Result<Value, Error> {
 pub async fn run(case: &Case) -> Result<Value, Error> {
     let name = case.text("fn").unwrap_or_default();
     let (script, probe, uri) = match name {
-        "get" => (handler_script(case), false, case.text("uri").unwrap_or("/").to_owned()),
+        "get" => (
+            handler_script(case),
+            false,
+            case.text("uri").unwrap_or("/").to_owned(),
+        ),
         "set-current-route" => (override_script(case), true, "/__probe".to_owned()),
         _ => (scope_script(case), false, String::new()),
     };
@@ -616,7 +641,10 @@ macro_rules! both {
 
 /// The URL of the application's home page.
 fn home_route() -> laravel::Result<String> {
-    match *HOME_ROUTE.lock().unwrap_or_else(std::sync::PoisonError::into_inner) {
+    match *HOME_ROUTE
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner)
+    {
         HomeRoute::Links => laravel::url::route(links::home, ()),
         HomeRoute::Script => laravel::url::route(pages::home, ()),
     }
@@ -692,31 +720,27 @@ pub fn define(set: &str, b: &Breadcrumbs) {
             })
             .unwrap();
         }
-        "list" => b.for_("list", |t, p| {
-            for item in p.value(0)?.as_array().ok_or_else(|| Error::WrongParameter {
-                index: 0,
-                message: "a list of breadcrumbs".to_owned(),
-            })? {
-                let url = item.get("url").and_then(Value::as_str).map(str::to_owned);
-                let data = item
-                    .get("data")
-                    .and_then(Value::as_object)
-                    .map(|data| {
-                        data.iter()
-                            .filter(|(key, _)| key.as_str() != "title" && key.as_str() != "url")
-                            .map(|(key, value)| (key.clone(), value.clone()))
-                            .collect::<Vec<_>>()
-                    })
-                    .unwrap_or_default();
-                t.push_with(
-                    item["title"].as_str().unwrap_or_default().to_owned(),
-                    url,
-                    data,
-                );
-            }
-            Ok(())
-        })
-        .unwrap(),
+        "list" => b
+            .for_("list", |t, p| {
+                for item in p.value(0)?.as_array().ok_or_else(|| Error::WrongParameter {
+                    index: 0,
+                    message: "a list of breadcrumbs".to_owned(),
+                })? {
+                    let url = item.get("url").and_then(Value::as_str).map(str::to_owned);
+                    let data = item
+                        .get("data")
+                        .and_then(Value::as_object)
+                        .map(|data| {
+                            data.iter()
+                                .map(|(key, value)| (key.clone(), value.clone()))
+                                .collect::<Vec<_>>()
+                        })
+                        .unwrap_or_default();
+                    t.push_with(item["title"].as_str().unwrap_or_default().to_owned(), url, data);
+                }
+                Ok(())
+            })
+            .unwrap(),
         "noop" => both!(b, "noop", |_: &mut Trail, _: &Params| Ok(())),
         "home" => home_url(b, "home"),
         "ancestors" => {
@@ -777,7 +801,9 @@ pub fn define(set: &str, b: &Breadcrumbs) {
             .unwrap();
         }
         "two" => {
-            both!(b, "sample", |t: &mut Trail, p: &Params| two_params(t, p, "Sample"));
+            both!(b, "sample", |t: &mut Trail, p: &Params| two_params(
+                t, p, "Sample"
+            ));
             both!(b, "items", |t: &mut Trail, p: &Params| two_params(t, p, "Items"));
             both!(b, "opt", |t: &mut Trail, p: &Params| two_params(t, p, "Opt"));
             both!(b, "domain", |t: &mut Trail, p: &Params| {
@@ -814,13 +840,15 @@ pub fn define(set: &str, b: &Breadcrumbs) {
             home(b, "home");
             b.for_("page", |t: &mut Trail, p: &Params| {
                 let id = text(p.value(0)?)?;
-                t.parent("home", &[])?.push_link(format!("Page {id}"), laravel::url::route(pages::page, id)?);
+                t.parent("home", &[])?
+                    .push_link(format!("Page {id}"), laravel::url::route(pages::page, id)?);
                 Ok(())
             })
             .unwrap();
             b.for_("pages::page", |t, p| {
                 let id = text(p.value(0)?)?;
-                t.parent("home", &[])?.push_link(format!("Page {id}"), laravel::url::route(pages::page, id)?);
+                t.parent("home", &[])?
+                    .push_link(format!("Page {id}"), laravel::url::route(pages::page, id)?);
                 Ok(())
             })
             .unwrap();
@@ -829,7 +857,8 @@ pub fn define(set: &str, b: &Breadcrumbs) {
             home(b, "home");
             both!(b, "bound", |t: &mut Trail, p: &Params| {
                 let id = text(p.value(0)?)?;
-                t.parent("home", &[])?.push_link(format!("Post {id}"), format!("/post/{id}"));
+                t.parent("home", &[])?
+                    .push_link(format!("Post {id}"), format!("/post/{id}"));
                 Ok(())
             });
         }
@@ -949,7 +978,9 @@ pub fn handler_script(case: &Case) -> Script {
             "view-list" => rendered(b.view(&view, Some("list"), &[json!(items)])?),
             "generate" => Ok(Value::String(laravel_json(&crumbs(b, None, &[])?))),
             "exists" => Ok(Value::String(laravel_json(&json!({ "exists": b.exists(None) })))),
-            "exists-home" => Ok(Value::String(laravel_json(&json!({ "exists": b.exists(Some("home")) })))),
+            "exists-home" => Ok(Value::String(laravel_json(
+                &json!({ "exists": b.exists(Some("home")) }),
+            ))),
             "current" => {
                 let current = b.current()?;
                 let value = match &current {
@@ -958,7 +989,9 @@ pub fn handler_script(case: &Case) -> Script {
                 };
                 Ok(Value::String(laravel_json(&value)))
             }
-            "current-title" => Ok(Value::String(b.current()?.map(|crumb| crumb.title).unwrap_or_default())),
+            "current-title" => Ok(Value::String(
+                b.current()?.map(|crumb| crumb.title).unwrap_or_default(),
+            )),
             "override-set" => {
                 b.set_current_route("home", &[]);
                 rendered(b.render(None, &[])?)
@@ -974,7 +1007,11 @@ pub fn handler_script(case: &Case) -> Script {
             }
             "override-discard" => {
                 b.set_current_route("home", &[]);
-                Ok(Value::String(laravel_json(&crumbs(b, None, &[json!("ignored")])?)))
+                Ok(Value::String(laravel_json(&crumbs(
+                    b,
+                    None,
+                    &[json!("ignored")],
+                )?)))
             }
             other => panic!("unknown handler {other}"),
         }
@@ -1066,11 +1103,7 @@ pub fn scope_script(case: &Case) -> Script {
         match text("fn").unwrap_or_default() {
             "generate" => crumbs(b, text("name"), &parameters(&data, &items)),
             "exists" => Ok(json!(b.exists(text("name")))),
-            "render" => rendered(b.view(
-                text("view").unwrap_or_default(),
-                text("name"),
-                &[json!(items)],
-            )?),
+            "render" => rendered(b.view(text("view").unwrap_or_default(), text("name"), &[json!(items)])?),
             "render-default" => rendered(b.render(text("name"), &list(&data, "params"))?),
             "set-current-route-clear" => {
                 b.set_current_route(text("name").unwrap_or_default(), &list(&data, "params"));
@@ -1111,14 +1144,23 @@ pub fn scope_script(case: &Case) -> Script {
                     Some("generate") => crumbs(b, None, &[]),
                     _ => rendered(b.render(Some(text("name").unwrap_or("home")), &[])?),
                 },
-                Some("runtime-view") => rendered(b.view(text("view").unwrap_or_default(), text("name").or(Some("home")), &[])?),
+                Some("runtime-view") => rendered(b.view(
+                    text("view").unwrap_or_default(),
+                    text("name").or(Some("home")),
+                    &[],
+                )?),
                 other => panic!("unknown config probe {other:?}"),
             },
             "provider" => match text("probe") {
-                Some("views") => Ok(json!(VIEWS
-                    .iter()
-                    .map(|view| (format!("breadcrumbs::{view}"), Value::Bool(laravel::view::exists(&format!("breadcrumbs::{view}")))))
-                    .collect::<serde_json::Map<String, Value>>())),
+                Some("views") => Ok(json!(
+                    VIEWS
+                        .iter()
+                        .map(|view| (
+                            format!("breadcrumbs::{view}"),
+                            Value::Bool(laravel::view::exists(&format!("breadcrumbs::{view}")))
+                        ))
+                        .collect::<serde_json::Map<String, Value>>()
+                )),
                 Some("alias") => rendered(b.render(Some("alias"), &[])?),
                 Some("render") => rendered(b.render(Some(text("name").unwrap_or("home")), &[])?),
                 other => panic!("unknown provider probe {other:?}"),
@@ -1138,13 +1180,23 @@ fn parameters(data: &Value, items: &[Value]) -> Vec<Value> {
 }
 
 fn list(data: &Value, key: &str) -> Vec<Value> {
-    data.get(key).cloned().map(|value| match value {
-        Value::Array(values) => values,
-        value => vec![value],
-    }).unwrap_or_default()
+    data.get(key)
+        .cloned()
+        .map(|value| match value {
+            Value::Array(values) => values,
+            value => vec![value],
+        })
+        .unwrap_or_default()
 }
 
 /// The views PHP's package ships.
 pub const VIEWS: [&str; 8] = [
-    "bootstrap4", "bootstrap5", "bulma", "foundation6", "json-ld", "materialize", "tailwind", "uikit",
+    "bootstrap4",
+    "bootstrap5",
+    "bulma",
+    "foundation6",
+    "json-ld",
+    "materialize",
+    "tailwind",
+    "uikit",
 ];

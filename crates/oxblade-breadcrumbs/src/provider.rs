@@ -145,9 +145,7 @@ fn template(builder: BladeExtensions, breadcrumbs: Breadcrumbs) -> BladeExtensio
         move |args: &[Value<'_>]| {
             let (name, params) = split(args)?;
             let params = owned(&params)?;
-            let crumbs = breadcrumbs
-                .generate(name.as_deref(), &params)
-                .map_err(fault)?;
+            let crumbs = breadcrumbs.generate(name.as_deref(), &params).map_err(fault)?;
             Ok(Value::List(
                 crumbs.iter().map(|crumb| from_json(crumb.to_value())).collect(),
             ))
@@ -204,11 +202,7 @@ fn template(builder: BladeExtensions, breadcrumbs: Breadcrumbs) -> BladeExtensio
                 returns: TypeDesc::Bool,
             },
         )
-        .helper_with_signature(
-            "breadcrumbs::current",
-            current,
-            Signature::new(Vec::new(), any()),
-        )
+        .helper_with_signature("breadcrumbs::current", current, Signature::new(Vec::new(), any()))
         .helper_with_signature(
             "breadcrumbs::json_ld",
             json,
@@ -239,10 +233,7 @@ fn render_view<'a>(
 }
 
 /// `breadcrumbs::view(view, name?, params..)`: the view name comes first.
-fn view_helper<'a>(
-    breadcrumbs: &Breadcrumbs,
-    args: &[Value<'a>],
-) -> oxblade::error::Result<Value<'a>> {
+fn view_helper<'a>(breadcrumbs: &Breadcrumbs, args: &[Value<'a>]) -> oxblade::error::Result<Value<'a>> {
     let Some(view) = args.first().and_then(Value::as_str) else {
         return Err(fault("breadcrumbs::view expects a view name first"));
     };
@@ -307,11 +298,7 @@ fn to_breadcrumbs(value: &serde_json::Value) -> oxblade::error::Result<Vec<Bread
                 .filter(|(key, _)| key.as_str() != "title" && key.as_str() != "url")
                 .map(|(key, value)| (key.clone(), value.clone()))
                 .collect();
-            Ok(Breadcrumb {
-                title,
-                url,
-                data,
-            })
+            Ok(Breadcrumb::new(title, url, data))
         })
         .collect()
 }
@@ -321,10 +308,9 @@ fn from_json<'a>(value: serde_json::Value) -> Value<'a> {
     match value {
         Json::Null => Value::Null,
         Json::Bool(value) => Value::Bool(value),
-        Json::Number(value) => value.as_i64().map_or_else(
-            || value.as_f64().map_or(Value::Null, Value::Float),
-            Value::Int,
-        ),
+        Json::Number(value) => value
+            .as_i64()
+            .map_or_else(|| value.as_f64().map_or(Value::Null, Value::Float), Value::Int),
         Json::String(value) => Value::string(value),
         Json::Array(values) => Value::List(values.into_iter().map(from_json).collect()),
         Json::Object(fields) => Value::Map(

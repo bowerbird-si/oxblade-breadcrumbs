@@ -40,6 +40,28 @@ async fn generate_named_trails_match_php() {
     check("generate", GENERATED).await;
 }
 
+/// PHP's `(object) array_merge($data, ['title' => .., 'url' => ..])` keeps the place of a data
+/// key named `title` or `url`. A fixture compares fields whatever their order, so the order of
+/// every generated breadcrumb is compared here.
+#[tokio::test]
+async fn breadcrumb_objects_keep_php_s_field_order() {
+    for id in GENERATED {
+        let result = run(&case("generate", id)).await;
+        if let Ok(Value::Array(crumbs)) = &result {
+            let php = expected(id)["out"].as_array().unwrap();
+            for (ours, php) in crumbs.iter().zip(php) {
+                assert_eq!(fields(ours), fields(php), "{id}");
+            }
+        }
+    }
+}
+
+fn fields(crumb: &Value) -> Vec<&str> {
+    crumb
+        .as_object()
+        .map(|object| object.keys().map(String::as_str).collect())
+        .unwrap_or_default()
+}
 #[tokio::test]
 async fn a_missing_name_fails_or_returns_nothing_by_the_switch() {
     check(
@@ -139,7 +161,12 @@ async fn json_ld_matches_php() {
 async fn the_exceptions_match_php() {
     check(
         "exceptions",
-        &["duplicate", "base-and-messages", "invalid-named", "invalid-named-disabled"],
+        &[
+            "duplicate",
+            "base-and-messages",
+            "invalid-named",
+            "invalid-named-disabled",
+        ],
     )
     .await;
 }
@@ -232,8 +259,5 @@ async fn a_template_helper_cannot_recurse_through_views() {
         .scope(async move || breadcrumbs.view("again", None, &[])?.render())
         .await
         .unwrap_err();
-    assert!(
-        error.to_string().contains("more than 8 levels deep"),
-        "{error}"
-    );
+    assert!(error.to_string().contains("more than 8 levels deep"), "{error}");
 }
