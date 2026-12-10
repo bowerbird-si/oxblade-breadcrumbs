@@ -68,7 +68,12 @@ pub fn capture_current_route(request: &laravel::http::Request) {
         CapturedRoute {
             handler: route.handler().to_owned(),
             uri: route.uri().to_owned(),
-            method: request.method().as_str().to_owned(),
+            // PHP's message names the route's first method. The framework does not expose a
+            // route's methods, and a `GET` route serves `HEAD` as well, which PHP names `GET`.
+            method: match request.method().as_str() {
+                "HEAD" => "GET".to_owned(),
+                method => method.to_owned(),
+            },
             params,
             full_url: request.full_url(),
         },
