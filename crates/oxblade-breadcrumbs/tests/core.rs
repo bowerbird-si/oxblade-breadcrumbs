@@ -185,6 +185,12 @@ fn parameter_names_follow_the_route_pattern_grammar() {
         parameter_names(Some("{account}.example.com"), "/d/{id}"),
         ["account", "id"]
     );
+
+    // A placeholder without a name gives no parameter. The fuzzer found these patterns.
+    assert_eq!(parameter_names(None, "/o/{o/{}/"), Vec::<String>::new());
+    assert_eq!(parameter_names(None, "/{{a}w:{}/bslug}"), Vec::<String>::new());
+    assert_eq!(parameter_names(Some("{}.example.com"), "/"), Vec::<String>::new());
+    assert_eq!(parameter_names(None, "/users/{}//{id}"), ["id"]);
 }
 
 #[test]

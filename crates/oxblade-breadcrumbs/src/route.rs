@@ -84,7 +84,8 @@ pub fn capture_current_route(request: &laravel::http::Request) {
 /// labels first, then the URI's segments.
 ///
 /// A name is written `{name}`, `{name:field}`, `{name?}` or `{*name}`; text may come before it in
-/// a segment, and a placeholder ends its segment. `{{` and `}}` are literal braces.
+/// a segment, and a placeholder ends its segment. `{{` and `}}` are literal braces, and `{}`,
+/// which names nothing, gives no parameter.
 pub fn parameter_names(domain: Option<&str>, uri: &str) -> Vec<String> {
     let mut names = Vec::new();
     if let Some(domain) = domain {
@@ -92,6 +93,7 @@ pub fn parameter_names(domain: Option<&str>, uri: &str) -> Vec<String> {
             domain
                 .split('.')
                 .filter_map(|label| label.strip_prefix('{').and_then(|rest| rest.strip_suffix('}')))
+                .filter(|name| !name.is_empty())
                 .map(str::to_owned),
         );
     }
@@ -110,7 +112,9 @@ fn placeholder(segment: &str) -> Option<String> {
                 let inner = segment[index + 1..].strip_suffix('}')?;
                 let name = inner.strip_suffix('?').unwrap_or(inner);
                 let name = name.strip_prefix('*').unwrap_or(name);
-                return Some(name.split(':').next().unwrap_or(name).to_owned());
+                let name = name.split(':').next().unwrap_or(name);
+                // A placeholder without a name is not a parameter.
+                return (!name.is_empty()).then(|| name.to_owned());
             }
             _ => index += 1,
         }
