@@ -165,6 +165,7 @@ id = "manager.macros"
 upstream = "Macroable: Breadcrumbs::macro(), mixin(), hasMacro(), flushMacros()"
 status = "diverged"
 reason = "Rust has no dynamic method dispatch, so the registry cannot grow methods at runtime. Write a function that takes the registry instead."
+tests = ["crates/oxblade-breadcrumbs/tests/docs_examples.rs::a_missing_trail_falls_back_and_a_function_replaces_the_macro"]
 
 [[ability]]
 id = "manager.set-current-route-lifetime"
@@ -226,14 +227,21 @@ id = "generator.replace"
 upstream = "Subclassing Generator to change how a trail is generated"
 status = "covered"
 core = false
-tests = ["crates/oxblade-breadcrumbs/tests/core.rs::another_generator_replaces_the_trail"]
+tests = [
+    "crates/oxblade-breadcrumbs/tests/core.rs::another_generator_replaces_the_trail",
+    "crates/oxblade-breadcrumbs/tests/conformance.rs::a_generator_is_given_to_the_registry_and_returns_breadcrumbs",
+    "conformance/cases/config.json#generator-class",
+]
 
 [[ability]]
 id = "generator.recursion"
 upstream = "A cycle in parent() recurses until PHP runs out of memory"
 status = "diverged"
 reason = "A parent chain deeper than 32 stops with an error. PHP exhausts its memory; Rust would overflow the process stack."
-tests = ["crates/oxblade-breadcrumbs/tests/conformance.rs::a_deep_parent_chain_stops_at_the_depth_limit"]
+tests = [
+    "crates/oxblade-breadcrumbs/tests/conformance.rs::a_deep_parent_chain_stops_at_the_depth_limit",
+    "conformance/cases/generate.json#deep-chain-40",
+]
 
 # --- Exceptions --------------------------------------------------------------------------------------------------
 
@@ -267,8 +275,11 @@ status = "covered"
 core = true
 tests = [
     "crates/oxblade-breadcrumbs/tests/route_bound.rs::a_route_without_a_name_follows_its_switch",
+    "crates/oxblade-breadcrumbs/tests/route_bound.rs::a_head_request_is_reported_like_a_get_one",
     "conformance/cases/route.json#route-unnamed",
     "conformance/cases/route.json#route-unnamed-home",
+    "conformance/cases/route.json#route-unnamed-head",
+    "conformance/cases/route.json#route-view-unnamed",
 ]
 
 [[ability]]
@@ -297,13 +308,17 @@ id = "exception.view-not-set-message"
 upstream = "ViewNotSetException's message names config/breadcrumbs.php"
 status = "diverged"
 reason = "The message says to set the breadcrumbs view instead of naming PHP's configuration file, which does not exist here."
-tests = ["crates/oxblade-breadcrumbs/tests/conformance.rs::view_not_set_is_thrown_for_an_empty_or_falsy_view"]
+tests = [
+    "crates/oxblade-breadcrumbs/tests/conformance.rs::view_not_set_is_thrown_for_an_empty_or_falsy_view",
+    "conformance/cases/exceptions.json#view-not-set",
+]
 
 [[ability]]
 id = "exception.ignition-solutions"
 upstream = "ProvidesSolution::getSolution() on each exception, for Ignition's error page"
 status = "diverged"
 reason = "Laravel for Rust has no Ignition error page to show solutions on."
+tests = ["crates/oxblade-breadcrumbs/tests/conformance.rs::the_exceptions_match_php"]
 
 # --- Config ------------------------------------------------------------------------------------------------------
 
@@ -356,26 +371,43 @@ id = "config.view-runtime"
 upstream = "Config::set('breadcrumbs.view', ...) changes the view for later render() calls"
 status = "diverged"
 reason = "Configuration is fixed after the application boots. Choose a view per call with Breadcrumbs::view."
-tests = ["crates/oxblade-breadcrumbs/tests/conformance.rs::a_view_chosen_per_call_replaces_the_runtime_config_change"]
+tests = [
+    "crates/oxblade-breadcrumbs/tests/conformance.rs::a_view_chosen_per_call_replaces_the_runtime_config_change",
+    "conformance/cases/config.json#runtime-view",
+]
 
 [[ability]]
 id = "config.files"
 upstream = "config('breadcrumbs.files'): the PHP files that define breadcrumbs, a string or a list"
 status = "diverged"
 reason = "Definitions are Rust code registered from a provider's boot hook, so there are no files to load."
+tests = [
+    "crates/oxblade-breadcrumbs/tests/conformance.rs::no_file_is_loaded_so_the_default_one_is_missed",
+    "conformance/cases/config.json#files-empty",
+    "conformance/cases/config.json#files-default",
+]
 
 [[ability]]
 id = "config.manager-class"
 upstream = "config('breadcrumbs.manager-class'): a subclass of Manager"
 status = "diverged"
 reason = "Rust has no class substitution and the registry is a struct. Build it with Breadcrumbs::new or compose it."
+tests = [
+    "crates/oxblade-breadcrumbs/tests/conformance.rs::the_registry_is_a_struct_and_no_class_swaps_it",
+    "conformance/cases/config.json#manager-class",
+]
 
 [[ability]]
 id = "config.generator-class"
 upstream = "config('breadcrumbs.generator-class'): a subclass of Generator, returning any collection"
 status = "diverged"
 reason = "A generator is injected with Breadcrumbs::with_generator instead of named in configuration, and it returns breadcrumbs rather than an arbitrary collection."
-tests = ["crates/oxblade-breadcrumbs/tests/core.rs::another_generator_replaces_the_trail"]
+tests = [
+    "crates/oxblade-breadcrumbs/tests/core.rs::another_generator_replaces_the_trail",
+    "crates/oxblade-breadcrumbs/tests/conformance.rs::a_generator_is_given_to_the_registry_and_returns_breadcrumbs",
+    "conformance/cases/config.json#generator-binding-default",
+    "conformance/cases/config.json#generator-binding-custom",
+]
 
 # --- Provider ----------------------------------------------------------------------------------------------------
 
@@ -416,36 +448,64 @@ id = "provider.deferred"
 upstream = "DeferrableProvider with provides(): the definitions file loads when the Manager is first resolved"
 status = "diverged"
 reason = "Nothing is loaded lazily: definitions are code that registers when a provider boots."
+tests = [
+    "crates/oxblade-breadcrumbs/tests/conformance.rs::nothing_is_loaded_lazily_a_provider_registers_as_it_boots",
+    "conformance/cases/config.json#deferred-loading",
+]
 
 [[ability]]
 id = "provider.discovery"
 upstream = "Composer extra.laravel: automatic provider registration and the Breadcrumbs alias"
 status = "diverged"
 reason = "Laravel for Rust has no package discovery. The application adds the provider and takes the registry with Inject<Breadcrumbs>."
+tests = [
+    "crates/oxblade-breadcrumbs/tests/conformance.rs::the_provider_registers_views_the_handle_and_the_override",
+    "crates/oxblade-breadcrumbs/tests/docs_examples.rs::the_route_bound_snippets_render",
+    "conformance/cases/provider.json#alias",
+]
 
 [[ability]]
 id = "provider.publish-config"
 upstream = "vendor:publish --tag=breadcrumbs-config"
 status = "diverged"
 reason = "There is nothing to publish: the application sets BreadcrumbsConfig in its own configuration."
+tests = [
+    "crates/oxblade-breadcrumbs/tests/core.rs::the_defaults_match_php",
+    "conformance/cases/provider.json#publish",
+]
 
 [[ability]]
 id = "provider.publish-views"
 upstream = "vendor:publish --tag=breadcrumbs-views"
 status = "diverged"
 reason = "An application overrides a bundled view by placing its own file in resources/views/vendor/breadcrumbs."
+tests = [
+    "crates/oxblade-breadcrumbs/tests/conformance.rs::nothing_is_published",
+    "crates/oxblade-breadcrumbs/tests/conformance.rs::the_provider_registers_views_the_handle_and_the_override",
+    "conformance/cases/provider.json#publish",
+]
 
 [[ability]]
 id = "provider.register-breadcrumbs"
 upstream = "ServiceProvider::registerBreadcrumbs(): loads the configured definition files"
 status = "diverged"
 reason = "Definitions are registered in a provider's boot hook, so there is no loader to override."
+tests = [
+    "crates/oxblade-breadcrumbs/tests/conformance.rs::no_provider_is_subclassed_a_later_one_registers_its_own",
+    "crates/oxblade-breadcrumbs/tests/cookbook.rs::a_second_provider_adds_definitions_and_may_boot_first",
+    "conformance/cases/provider.json#child-provider",
+]
 
 [[ability]]
 id = "provider.custom-child"
 upstream = "A child class of the provider overriding registerBreadcrumbs()"
 status = "diverged"
 reason = "Rust has no subclassing. An application provider that boots later registers its own definitions."
+tests = [
+    "crates/oxblade-breadcrumbs/tests/conformance.rs::no_provider_is_subclassed_a_later_one_registers_its_own",
+    "crates/oxblade-breadcrumbs/tests/cookbook.rs::a_second_provider_adds_definitions_and_may_boot_first",
+    "conformance/cases/provider.json#child-provider",
+]
 
 # --- Views -------------------------------------------------------------------------------------------------------
 
@@ -540,7 +600,10 @@ id = "view.json-ld.script-escaping"
 upstream = "json-ld writes < and > as they are, with json_encode's default flags"
 status = "diverged"
 reason = "The JSON-LD view escapes < and > as \\u003C and \\u003E. PHP escapes slashes, so a title cannot close the script element, but a comment opener in the data still changes the HTML tokenizer's script state."
-tests = ["crates/oxblade-breadcrumbs/tests/conformance.rs::json_ld_escapes_angle_brackets"]
+tests = [
+    "crates/oxblade-breadcrumbs/tests/conformance.rs::json_ld_escapes_angle_brackets",
+    "conformance/cases/render.json#json-ld-escape",
+]
 
 # --- Route-bound calls -------------------------------------------------------------------------------------------
 
@@ -584,14 +647,23 @@ id = "route-bound.model-binding"
 upstream = "Route model binding: the definition receives the bound models"
 status = "diverged"
 reason = "A definition receives the route's string parameters. Bound models are not on the route in Laravel for Rust; pass the model to a named call instead."
-tests = ["crates/oxblade-breadcrumbs/tests/route_bound.rs::the_route_parameters_reach_the_definition"]
+tests = [
+    "crates/oxblade-breadcrumbs/tests/route_bound.rs::the_route_parameters_reach_the_definition",
+    "conformance/cases/route.json#route-bound-explicit",
+]
 
 [[ability]]
 id = "route-bound.identity"
 upstream = "A route's name is independent of its action"
 status = "diverged"
 reason = "Laravel for Rust routes have no names: a definition matches a route by its handler's path, or by a module suffix of it. One handler behind two routes gets one trail, a fallback counts as named, and a missing definition is reported with the handler's path."
-tests = ["crates/oxblade-breadcrumbs/tests/route_bound.rs::a_fallback_and_a_shared_handler_are_named_by_the_handler"]
+tests = [
+    "crates/oxblade-breadcrumbs/tests/route_bound.rs::a_fallback_and_a_shared_handler_are_named_by_the_handler",
+    "crates/oxblade-breadcrumbs/tests/conformance.rs::a_missing_definition_is_reported_with_the_handlers_path",
+    "crates/oxblade-breadcrumbs/tests/conformance.rs::a_view_route_has_no_name_here",
+    "conformance/cases/route.json#route-missing-exception",
+    "conformance/cases/route.json#route-view-named",
+]
 
 # --- Templates ---------------------------------------------------------------------------------------------------
 

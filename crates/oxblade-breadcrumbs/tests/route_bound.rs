@@ -86,6 +86,16 @@ async fn a_route_without_a_name_follows_its_switch() {
     .await;
 }
 
+/// PHP names the route's first method in its message, so a `HEAD` request to a `GET` route reads
+/// `GET`. The route's methods are not exposed here: the port stores `GET` for a `HEAD` request.
+#[tokio::test]
+async fn a_head_request_is_reported_like_a_get_one() {
+    assert_matches(
+        "route-unnamed-head",
+        &run(&case("route", "route-unnamed-head")).await,
+    );
+}
+
 #[tokio::test]
 async fn the_route_parameters_reach_the_definition() {
     // `route-bound-explicit` and `route-bound-implicit` get the route's string parameter where
@@ -137,23 +147,33 @@ async fn a_request_that_matched_no_route_renders_the_404_trail() {
 
 // --- Deliberate differences -------------------------------------------------------------------------------------
 
+/// PHP's fallback route has no name, and the two routes that share a handler have two names and
+/// two trails. Here all three are named by their handler, which has no definition.
 #[tokio::test]
 async fn a_fallback_and_a_shared_handler_are_named_by_the_handler() {
+    assert_eq!(
+        expected("route-fallback")["exception"]["class"],
+        format!("{NAMESPACE}UnnamedRouteException")
+    );
+    assert_eq!(expected("route-shared-handler-first")["out"]["status"], 200);
+    assert_eq!(expected("route-shared-handler-second")["out"]["status"], 200);
+
     for id in [
         "route-fallback",
         "route-shared-handler-first",
         "route-shared-handler-second",
     ] {
         let result = run(&case("route", id)).await;
+        let Err(Error::InvalidBreadcrumb {
+            name,
+            route_bound: true,
+        }) = &result
+        else {
+            panic!("{id}: {result:?}");
+        };
         assert!(
-            matches!(
-                &result,
-                Err(Error::InvalidBreadcrumb {
-                    route_bound: true,
-                    ..
-                })
-            ),
-            "{id}: {result:?}"
+            name.ends_with("pages::fallback") || name.ends_with("pages::shared"),
+            "{id}: {name}"
         );
     }
 }

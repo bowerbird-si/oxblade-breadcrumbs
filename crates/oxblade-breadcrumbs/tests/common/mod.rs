@@ -386,6 +386,9 @@ pub enum Routes {
     Opt,
     Domain,
     Redirect(String),
+    /// PHP's `Route::view($uri, ..)`: the framework has no view routes, so a redirect without a
+    /// handler stands in for it, as for `Redirect`.
+    View(String),
     Named(&'static str, String),
     Shared,
     Fallback,
@@ -403,6 +406,7 @@ impl Routes {
             Some("opt") => Self::Opt,
             Some("domain") => Self::Domain,
             Some("unnamed") => Self::Redirect(case.text("routeUri").unwrap().to_owned()),
+            Some("view") => Self::View(case.text("routeUri").unwrap().to_owned()),
             Some("named") => Self::Named(
                 match case.text("routeName") {
                     Some("child") => "child",
@@ -421,7 +425,7 @@ impl Routes {
     }
 
     pub fn on_redirect(&self) -> bool {
-        matches!(self, Self::Redirect(_))
+        matches!(self, Self::Redirect(_) | Self::View(_))
     }
 }
 
@@ -456,7 +460,7 @@ fn register(routes: &mut Router, which: Routes, probe: bool) {
                 routes.get("/d/{id}", pages::domain);
             });
         }
-        Routes::Redirect(uri) => {
+        Routes::Redirect(uri) | Routes::View(uri) => {
             routes.redirect(&uri, "/nowhere");
         }
         Routes::Named(name, uri) => match name {
@@ -578,12 +582,20 @@ fn build(case: &Case, script: Script, probe: bool, group: Group) -> World {
 }
 
 /// Sends a request to a world's application: the status and body PHP records, or the script's error.
-pub async fn get(world: &World, uri: &str) -> Result<Value, Error> {
-    let response = world.app.get(uri).await;
+pub async fn send(world: &World, method: &str, uri: &str) -> Result<Value, Error> {
+    let response = world
+        .app
+        .request(method.parse().expect("an HTTP method"), uri)
+        .await;
     if let Some(error) = FAILURE.lock().unwrap().clone() {
         return Err(error);
     }
     Ok(json!({ "status": response.status().as_u16(), "body": response.text() }))
+}
+
+/// Sends a `GET` request to a world's application.
+pub async fn get(world: &World, uri: &str) -> Result<Value, Error> {
+    send(world, "GET", uri).await
 }
 
 /// Runs a case the way PHP does: outside a request when PHP does, on the probe route of a web
@@ -612,7 +624,7 @@ pub async fn run(case: &Case) -> Result<Value, Error> {
             .scope(async move || run_script(&breadcrumbs, &unused_request()))
             .await;
     }
-    let result = get(&world, &uri).await;
+    let result = send(&world, case.text("method").unwrap_or("GET"), &uri).await;
     if name == "set-current-route" {
         // PHP records the override's result directly; the probe route returns it as a body.
         return result.map(|value| {
@@ -780,7 +792,9 @@ pub fn define(set: &str, b: &Breadcrumbs) {
                 let title = category["title"].as_str().unwrap_or_default().to_owned();
                 let url = laravel::url::to(&format!("category/{id}"));
                 match category.get("parent") {
-                    Some(parent) if !parent.is_null() => t.parent("category", &[parent.clone()])?,
+                    Some(parent) if !parent.is_null() => {
+                        t.parent("category", std::slice::from_ref(parent))?
+                    }
                     _ => t.parent("blog", &[])?,
                 };
                 t.push_link(title, url);
@@ -1161,7 +1175,14 @@ pub fn scope_script(case: &Case) -> Script {
                         ))
                         .collect::<serde_json::Map<String, Value>>()
                 )),
-                Some("alias") => rendered(b.render(Some("alias"), &[])?),
+                Some("alias") => {
+                    // PHP registers through its `Breadcrumbs` alias; here through the registry.
+                    b.for_("alias", |t: &mut Trail, _: &Params| {
+                        t.push_link("Alias", "/alias");
+                        Ok(())
+                    })?;
+                    rendered(b.render(Some("alias"), &[])?)
+                }
                 Some("render") => rendered(b.render(Some(text("name").unwrap_or("home")), &[])?),
                 other => panic!("unknown provider probe {other:?}"),
             },

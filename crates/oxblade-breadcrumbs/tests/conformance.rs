@@ -261,3 +261,221 @@ async fn a_template_helper_cannot_recurse_through_views() {
         .unwrap_err();
     assert!(error.to_string().contains("more than 8 levels deep"), "{error}");
 }
+
+// --- Every fixture ------------------------------------------------------------------------------------------------
+
+/// The cases PHP runs to show what it binds, loads or publishes. The port has nothing to run for
+/// them; each has its own test below.
+const NO_COUNTERPART: &[&str] = &[
+    "generator-binding-default",
+    "generator-binding-custom",
+    "deferred-loading",
+    "publish",
+];
+
+/// The cases whose result differs from PHP's on purpose. Each has its own test below.
+const DIFFERS: &[&str] = &[
+    "deep-chain-40",
+    "json-ld-escape",
+    "route-missing-exception",
+    "route-fallback",
+    "route-shared-handler-first",
+    "route-shared-handler-second",
+    "route-view-named",
+    "defaults",
+    "generator-class",
+    "manager-class",
+    "files-default",
+    "child-provider",
+];
+
+/// The groups of the oracle, and so of the fixtures.
+const GROUPS: [&str; 6] = ["generate", "render", "route", "exceptions", "config", "provider"];
+
+/// How a result differs from its fixture, or `None` when it does not.
+fn mismatch(id: &str, result: &Result<Value, Error>) -> Option<String> {
+    let expected = expected(id);
+    let exception = &expected["exception"];
+    match result {
+        Err(error) if !exception.is_null() => {
+            let same = matches!(
+                error,
+                Error::DuplicateBreadcrumb { .. }
+                    | Error::InvalidBreadcrumb { .. }
+                    | Error::UnnamedRoute { .. }
+                    | Error::ViewNotSet
+            ) && {
+                let (class, message) = describe(error);
+                format!("{NAMESPACE}{class}") == exception["class"].as_str().unwrap()
+                    && (matches!(error, Error::ViewNotSet)
+                        || message == exception["message"].as_str().unwrap())
+            };
+            (!same).then(|| format!("{id}: PHP threw {}; the port threw {error}", exception["message"]))
+        }
+        Ok(value) => (!exception.is_null() || value != &expected["out"]).then(|| {
+            format!(
+                "{id}: PHP produced {} {exception}; the port produced {value}",
+                expected["out"]
+            )
+        }),
+        Err(error) => Some(format!(
+            "{id}: PHP produced {} {exception}; the port failed with {error}",
+            expected["out"]
+        )),
+    }
+}
+
+/// Every other fixture PHP generated is the port's result too: the same output, or the same
+/// exception with the same message.
+#[tokio::test]
+async fn every_other_fixture_matches_php() {
+    let mut compared = 0;
+    let mut mismatches = Vec::new();
+    for group in GROUPS {
+        for case in cases(group) {
+            if NO_COUNTERPART.contains(&case.id.as_str()) || DIFFERS.contains(&case.id.as_str()) {
+                continue;
+            }
+            let result = run(&case).await;
+            mismatches.extend(mismatch(&case.id, &result));
+            compared += 1;
+        }
+    }
+    assert_eq!(compared, 204 - NO_COUNTERPART.len() - DIFFERS.len());
+    assert!(mismatches.is_empty(), "{}", mismatches.join("\n"));
+}
+
+#[test]
+fn every_fixture_is_accounted_for() {
+    let known: std::collections::BTreeSet<String> = GROUPS
+        .iter()
+        .flat_map(|group| cases(group))
+        .map(|case| case.id)
+        .collect();
+    assert_eq!(known.len(), 204);
+    for id in NO_COUNTERPART.iter().chain(DIFFERS) {
+        assert!(known.contains(*id), "no case {id}");
+    }
+}
+
+// --- Deliberate differences, each against PHP's fixture -----------------------------------------------------------
+
+#[tokio::test]
+async fn a_missing_definition_is_reported_with_the_handlers_path() {
+    let error = run(&case("route", "route-missing-exception")).await.unwrap_err();
+    assert!(
+        matches!(
+            &error,
+            Error::InvalidBreadcrumb {
+                route_bound: true,
+                ..
+            }
+        ),
+        "{error}"
+    );
+    assert_eq!(
+        error.to_string(),
+        "Breadcrumb not found with name \"conformance::common::pages::page\""
+    );
+    assert_eq!(
+        expected("route-missing-exception")["exception"]["message"],
+        "Breadcrumb not found with name \"page\""
+    );
+}
+
+#[tokio::test]
+async fn a_view_route_has_no_name_here() {
+    // PHP's `Route::view('/contact')` without a name is unnamed for both.
+    assert_matches(
+        "route-view-unnamed",
+        &run(&case("route", "route-view-unnamed")).await,
+    );
+    // With `->name('contact')` PHP renders the `contact` trail. The framework has no view route
+    // to name: its nearest route, one without a handler, is unnamed.
+    let result = run(&case("route", "route-view-named")).await;
+    assert!(matches!(&result, Err(Error::UnnamedRoute { .. })), "{result:?}");
+    assert_eq!(expected("route-view-named")["out"]["status"], 200);
+}
+
+#[tokio::test]
+async fn a_generator_is_given_to_the_registry_and_returns_breadcrumbs() {
+    // PHP binds its generator by class, and names the class it bound.
+    assert_eq!(
+        expected("generator-binding-default")["out"],
+        "Diglactic\\Breadcrumbs\\Generator"
+    );
+    assert_eq!(
+        expected("generator-binding-custom")["out"],
+        "BreadcrumbsOracle\\CustomGenerator"
+    );
+    // PHP's custom generator returns a list of titles; the port's returns breadcrumbs.
+    assert_eq!(
+        run(&case("config", "generator-class")).await.unwrap(),
+        json!([{ "title": "custom-generator", "url": null }])
+    );
+    assert_eq!(expected("generator-class")["out"], json!(["custom-generator"]));
+}
+
+#[tokio::test]
+async fn the_registry_is_a_struct_and_no_class_swaps_it() {
+    let result = run(&case("config", "manager-class")).await;
+    assert!(
+        matches!(&result, Err(Error::InvalidBreadcrumb { name, .. }) if name == "errors.404"),
+        "{result:?}"
+    );
+    assert_eq!(expected("manager-class")["out"], json!(["custom-manager"]));
+}
+
+#[tokio::test]
+async fn no_file_is_loaded_so_the_default_one_is_missed() {
+    assert_matches("files-empty", &run(&case("config", "files-empty")).await);
+    // PHP loads routes/breadcrumbs.php unless its configuration says not to.
+    assert_eq!(run(&case("config", "files-default")).await.unwrap(), json!(false));
+    assert_eq!(expected("files-default")["out"], json!(true));
+}
+
+#[tokio::test]
+async fn nothing_is_loaded_lazily_a_provider_registers_as_it_boots() {
+    let php = expected("deferred-loading")["out"].clone();
+    assert_eq!(php["loaded_before"], false);
+    assert_eq!(php["loaded_after"], true);
+
+    let case = custom(json!({
+        "id": "boot",
+        "app": {"config": {"app.providers": ["BreadcrumbsOracle\\OtherPackageProvider"]}}
+    }));
+    let world = world(&case, Arc::new(|_, _| Ok(Value::Null)), false);
+    assert!(world.breadcrumbs.definitions().names().is_empty());
+    world.app.boot().await.unwrap();
+    assert_eq!(world.breadcrumbs.definitions().names(), ["home"]);
+}
+
+#[tokio::test]
+async fn nothing_is_published() {
+    assert_eq!(
+        expected("publish")["out"]["groups"],
+        json!(["breadcrumbs-config", "breadcrumbs-views"])
+    );
+    // The counterparts: the application sets the configuration, and its file replaces a
+    // bundled view.
+    check(
+        "provider",
+        &["views-exist", "other-package", "application-view-override"],
+    )
+    .await;
+}
+
+#[tokio::test]
+async fn no_provider_is_subclassed_a_later_one_registers_its_own() {
+    let result = run(&case("provider", "child-provider")).await;
+    assert!(
+        matches!(&result, Err(Error::InvalidBreadcrumb { name, route_bound: false }) if name == "home"),
+        "{result:?}"
+    );
+    assert!(
+        expected("child-provider")["out"]
+            .as_str()
+            .unwrap()
+            .contains(">Home</li>")
+    );
+}
