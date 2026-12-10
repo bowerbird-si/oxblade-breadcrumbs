@@ -22,7 +22,7 @@ use laravel::{
 };
 use oxblade_breadcrumbs::{
     Breadcrumb, Breadcrumbs, BreadcrumbsConfig, BreadcrumbsServiceProvider, Definitions, Error, Generator,
-    Params, Trail, TrailGenerator, capture_current_route, share_current_route,
+    Params, Result, Trail, TrailGenerator, capture_current_route, share_current_route,
 };
 use oxblade_laravel::{BladeEngine, BladeServiceProvider};
 use serde_json::{Value, json};
@@ -34,6 +34,14 @@ static DEFINITIONS: Mutex<Option<Define>> = Mutex::new(None);
 
 /// One application at a time: the definitions are process-wide.
 static SERIAL: Mutex<()> = Mutex::new(());
+
+/// Takes the serial lock for the rest of the scope. The guard sits in a struct, so a test can
+/// hold it across its `await` points.
+struct Serial(std::sync::MutexGuard<'static, ()>);
+
+fn serial() -> Serial {
+    Serial(SERIAL.lock().unwrap_or_else(std::sync::PoisonError::into_inner))
+}
 
 #[derive(Clone, serde::Serialize, serde::Deserialize)]
 struct Photo {
@@ -307,8 +315,8 @@ mod route_bound {
         Ok(Photo { id })
     }
 
-    pub fn preview(breadcrumbs: &Breadcrumbs, photo: &Value) {
-        breadcrumbs.set_current_route("photos::show", std::slice::from_ref(photo));
+    pub fn preview(breadcrumbs: &Breadcrumbs, id: &str) {
+        breadcrumbs.set_current_route("photos::show", &[json!(id)]);
         // ... every route-bound call of this request renders `photos::show`
         breadcrumbs.clear_current_route();
     }
@@ -457,7 +465,7 @@ fn app(define: Define) -> (Application, tempfile::TempDir) {
                 routes.get("/model/{photo}", route_bound::with_model);
             });
             // The route-bound page adds the middleware to a group of its own.
-            routing.routes(|routes| route_bound::routes(routes));
+            routing.routes(route_bound::routes);
         })
         .create();
     // The temporary directory lives as long as the application.
@@ -481,7 +489,7 @@ fn define_route_bound(breadcrumbs: &Breadcrumbs) -> Result<(), Error> {
 
 #[tokio::test]
 async fn the_route_bound_snippets_render() {
-    let _serial = SERIAL.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
+    let _serial = serial();
     let (app, _root) = app(define_route_bound);
     app.boot().await.unwrap();
 
@@ -511,11 +519,11 @@ async fn the_route_bound_snippets_render() {
         "{body}"
     );
 
-    // The override of a request.
+    // The override snippet runs; a request that sets one is in the view test.
     let breadcrumbs = app
         .scope(async || laravel::resolve::<Breadcrumbs>().await.unwrap())
         .await;
-    route_bound::preview(&breadcrumbs, &json!(photo()));
+    route_bound::preview(&breadcrumbs, "7");
 }
 
 fn define_views(breadcrumbs: &Breadcrumbs) -> Result<(), Error> {
@@ -530,7 +538,7 @@ fn define_views(breadcrumbs: &Breadcrumbs) -> Result<(), Error> {
 
 #[tokio::test]
 async fn the_view_snippets_render() {
-    let _serial = SERIAL.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
+    let _serial = serial();
     let (app, _root) = app(define_views);
     app.boot().await.unwrap();
 
@@ -593,4 +601,170 @@ async fn the_view_snippets_render() {
         overridden.contains("<li class=\"breadcrumb-item active\" aria-current=\"page\">Harbour</li>"),
         "{overridden}"
     );
+}
+
+// --- migrating-from-php.md ---------------------------------------------------------------------------------------
+
+mod migrating {
+    use super::*;
+
+    #[derive(serde::Deserialize)]
+    pub struct Category {
+        pub id: u64,
+        pub title: String,
+    }
+
+    pub fn define(breadcrumbs: &Breadcrumbs) -> Result<(), Error> {
+        // Home
+        breadcrumbs.for_("home", |trail: &mut Trail, _: &Params| {
+            trail.push_link("Home", "/");
+            Ok(())
+        })?;
+
+        // Home > Blog
+        breadcrumbs.for_("blog", |trail: &mut Trail, _: &Params| {
+            trail.parent("home", &[])?.push_link("Blog", "/blog");
+            Ok(())
+        })?;
+
+        // Home > Blog > [Category]
+        breadcrumbs.for_("category", category)
+    }
+
+    /// Home > Blog > [Category]
+    pub fn category(trail: &mut Trail, params: &Params<'_>) -> Result<(), Error> {
+        let category = params.typed::<Category>(0)?;
+        trail
+            .parent("blog", &[])?
+            .push_link(category.title, format!("/categories/{}", category.id));
+        Ok(())
+    }
+
+    pub fn render(breadcrumbs: &Breadcrumbs, category: &Value) -> Result<View, Error> {
+        match breadcrumbs.render(Some("category"), std::slice::from_ref(category)) {
+            Ok(view) => Ok(view),
+            Err(Error::InvalidBreadcrumb { name, .. }) if name == "category" => {
+                breadcrumbs.render(Some("home"), &[])
+            }
+            Err(error) => Err(error),
+        }
+    }
+
+    pub fn resource(breadcrumbs: &Breadcrumbs, name: &str, title: &str) -> Result<()> {
+        let (name, title) = (name.to_owned(), title.to_owned());
+        let index = format!("{name}.index");
+
+        // Home > [Title]
+        breadcrumbs.for_(&index, {
+            let name = name.clone();
+            move |trail: &mut Trail, _: &Params| {
+                trail
+                    .parent("home", &[])?
+                    .push_link(title.as_str(), format!("/{name}"));
+                Ok(())
+            }
+        })?;
+
+        // Home > [Title] > New
+        breadcrumbs.for_(&format!("{name}.create"), move |trail: &mut Trail, _: &Params| {
+            trail
+                .parent(&index, &[])?
+                .push_link("New", format!("/{name}/create"));
+            Ok(())
+        })
+    }
+}
+
+#[test]
+fn the_migration_definitions_build_the_same_trail() {
+    let breadcrumbs = Breadcrumbs::new();
+    migrating::define(&breadcrumbs).unwrap();
+    let crumbs = breadcrumbs
+        .generate(Some("category"), &[json!({ "id": 3, "title": "Places" })])
+        .unwrap();
+    assert_eq!(
+        crumbs
+            .iter()
+            .map(|crumb| crumb.title.as_str())
+            .collect::<Vec<_>>(),
+        ["Home", "Blog", "Places"]
+    );
+    assert_eq!(crumbs[2].url.as_deref(), Some("/categories/3"));
+}
+
+/// The application of the macro test: `home` and a resource, and no `category`.
+fn define_migration(breadcrumbs: &Breadcrumbs) -> Result<(), Error> {
+    breadcrumbs.for_("home", |trail: &mut Trail, _: &Params| {
+        trail.push_link("Home", "/");
+        Ok(())
+    })?;
+    migrating::resource(breadcrumbs, "photos", "Photos")
+}
+
+#[tokio::test]
+async fn a_missing_trail_falls_back_and_a_function_replaces_the_macro() {
+    let _serial = serial();
+    let (app, _root) = app(define_migration);
+    app.boot().await.unwrap();
+
+    let (full, fallback, crumbs) = app
+        .scope(async || {
+            let own = Breadcrumbs::new();
+            migrating::define(&own).unwrap();
+            let full = migrating::render(&own, &json!({ "id": 3, "title": "Places" }))
+                .unwrap()
+                .render()
+                .unwrap()
+                .into_string();
+            let breadcrumbs = laravel::resolve::<Breadcrumbs>().await.unwrap();
+            let fallback = migrating::render(&breadcrumbs, &json!({ "id": 3, "title": "Places" }))
+                .unwrap()
+                .render()
+                .unwrap()
+                .into_string();
+            let crumbs = breadcrumbs.generate(Some("photos.create"), &[]).unwrap();
+            (full, fallback, crumbs)
+        })
+        .await;
+    assert!(
+        full.contains("<li class=\"breadcrumb-item\"><a href=\"/blog\">Blog</a></li>")
+            && full.contains("<li class=\"breadcrumb-item active\" aria-current=\"page\">Places</li>"),
+        "{full}"
+    );
+    assert!(
+        fallback.contains("<li class=\"breadcrumb-item active\" aria-current=\"page\">Home</li>")
+            && !fallback.contains("Places"),
+        "{fallback}"
+    );
+    assert_eq!(
+        crumbs
+            .iter()
+            .map(|crumb| crumb.title.as_str())
+            .collect::<Vec<_>>(),
+        ["Home", "Photos", "New"]
+    );
+}
+
+// --- home.toml ----------------------------------------------------------------------------------------------------
+
+/// The landing page's Rust example.
+fn home_example() -> Result<()> {
+    let breadcrumbs = Breadcrumbs::new();
+    breadcrumbs.for_("home", |trail: &mut Trail, _: &Params| {
+        trail.push_link("Home", "/");
+        Ok(())
+    })?;
+    breadcrumbs.for_("blog", |trail: &mut Trail, _: &Params| {
+        trail.parent("home", &[])?.push_link("Blog", "/blog");
+        Ok(())
+    })?;
+
+    let trail = breadcrumbs.generate(Some("blog"), &[])?;
+    assert_eq!(trail[1].title, "Blog");
+    Ok(())
+}
+
+#[test]
+fn the_home_page_example_runs() {
+    home_example().unwrap();
 }
