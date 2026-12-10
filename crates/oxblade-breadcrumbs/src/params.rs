@@ -51,9 +51,7 @@ impl<'a> Params<'a> {
     ///
     /// `Error::MissingParameter` when it is absent, `Error::NotAString` when it is not a string.
     pub fn string(&self, index: usize) -> Result<&'a str> {
-        self.value(index)?
-            .as_str()
-            .ok_or(Error::NotAString { index })
+        self.value(index)?.as_str().ok_or(Error::NotAString { index })
     }
 
     /// The parameter at `index`, converted to `T` from its JSON.

@@ -153,20 +153,14 @@ impl Breadcrumbs {
     /// route's, unless the matching switch in [`BreadcrumbsConfig`] is off; `Error::UnnamedRoute`
     /// for a route without a name, unless `unnamed_route_exception` is off; and whatever a
     /// definition returns.
-    pub fn generate(
-        &self,
-        name: Option<&str>,
-        params: &[Value],
-    ) -> Result<Vec<crate::Breadcrumb>, Error> {
+    pub fn generate(&self, name: Option<&str>, params: &[Value]) -> Result<Vec<crate::Breadcrumb>, Error> {
         let definitions = self.registry.snapshot();
         let (name, params, route_bound) = match name {
             Some(name) => (name.to_owned(), params.to_vec(), false),
             None => match route::current() {
                 Ok(current) => {
                     let route_bound = current.name.clone();
-                    let name = self
-                        .bound_name(&definitions, &route_bound)
-                        .unwrap_or(route_bound);
+                    let name = self.bound_name(&definitions, &route_bound).unwrap_or(route_bound);
                     (name, current.params, true)
                 }
                 Err(error @ Error::UnnamedRoute { .. }) => {
@@ -174,7 +168,7 @@ impl Breadcrumbs {
                         Err(error)
                     } else {
                         Ok(Vec::new())
-                    }
+                    };
                 }
                 Err(error) => return Err(error),
             },
@@ -211,11 +205,7 @@ impl Breadcrumbs {
     /// # Errors
     ///
     /// `Error::ViewNotSet` when no view is configured, then what [`view`](Self::view) returns.
-    pub fn render(
-        &self,
-        name: Option<&str>,
-        params: &[Value],
-    ) -> Result<laravel::view::View, Error> {
+    pub fn render(&self, name: Option<&str>, params: &[Value]) -> Result<laravel::view::View, Error> {
         let view = BreadcrumbsConfig::current().view;
         if view.is_empty() || view == "0" {
             return Err(Error::ViewNotSet);
@@ -232,9 +222,10 @@ impl Breadcrumbs {
     /// What [`generate`](Self::generate) returns for the current route.
     pub fn current(&self) -> Result<Option<crate::Breadcrumb>, Error> {
         let crumbs = self.generate(None, &[])?;
-        Ok(crumbs.into_iter().rev().find(|crumb| {
-            crumb.data.get("current") != Some(&Value::Bool(false))
-        }))
+        Ok(crumbs
+            .into_iter()
+            .rev()
+            .find(|crumb| crumb.data.get("current") != Some(&Value::Bool(false))))
     }
 
     /// Overrides the current route for the rest of the request: PHP

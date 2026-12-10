@@ -14,7 +14,10 @@ pub fn json_ld(breadcrumbs: &[Breadcrumb], full_url: &str) -> String {
         .iter()
         .enumerate()
         .map(|(index, breadcrumb)| {
-            let url = breadcrumb.url.as_deref().filter(|url| !url.is_empty() && *url != "0");
+            let url = breadcrumb
+                .url
+                .as_deref()
+                .filter(|url| !url.is_empty() && *url != "0");
             json!({
                 "@type": "ListItem",
                 "position": index + 1,
@@ -31,6 +34,5 @@ pub fn json_ld(breadcrumbs: &[Breadcrumb], full_url: &str) -> String {
         "@type": "BreadcrumbList",
         "itemListElement": items,
     });
-    oxblade::encode::json(&document, Some(oxblade::encode::JsonFlags::HEX_TAG), None)
-        .unwrap_or_default()
+    oxblade::encode::json(&document, Some(oxblade::encode::JsonFlags::HEX_TAG), None).unwrap_or_default()
 }

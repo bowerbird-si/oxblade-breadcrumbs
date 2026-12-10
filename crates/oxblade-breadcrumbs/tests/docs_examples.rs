@@ -1,11 +1,23 @@
-#![allow(dead_code, missing_docs, clippy::unwrap_used, clippy::expect_used, unused_imports)]
+#![allow(
+    dead_code,
+    missing_docs,
+    clippy::unwrap_used,
+    clippy::expect_used,
+    unused_imports
+)]
 //! The code the documentation shows, compiled and run. Each snippet is the one on its page in
 //! `docs/`, in a module of its own so that names may repeat.
 
-use std::{path::Path, sync::{Arc, Mutex}};
+use std::{
+    path::Path,
+    sync::{Arc, Mutex},
+};
 
 use laravel::{
-    Application, container::Inject, http::Request, testing::MakesHttpRequests,
+    Application,
+    container::Inject,
+    http::Request,
+    testing::MakesHttpRequests,
     view::{Html, View},
 };
 use oxblade_breadcrumbs::{
@@ -199,9 +211,7 @@ fn the_defining_snippets_run() {
     assert_eq!(trail.crumbs()[2].to_value()["title"], "Results for cats");
     assert_eq!(trail.crumbs()[2].get("icon"), Some(&json!("search.png")));
 
-    breadcrumbs
-        .for_("photos.show", defining::show)
-        .unwrap();
+    breadcrumbs.for_("photos.show", defining::show).unwrap();
     let crumbs = breadcrumbs
         .generate(Some("photos.show"), &[serde_json::to_value(photo()).unwrap()])
         .unwrap();
@@ -252,7 +262,9 @@ mod route_bound {
     pub fn define(breadcrumbs: &Breadcrumbs) -> Result<(), Error> {
         breadcrumbs.for_("photos::show", |trail: &mut Trail, params: &Params| {
             let id = params.string(0)?;
-            trail.parent("photos.index", &[])?.push_link(format!("Photo {id}"), format!("/photos/{id}"));
+            trail
+                .parent("photos.index", &[])?
+                .push_link(format!("Photo {id}"), format!("/photos/{id}"));
             Ok(())
         })
     }
@@ -260,7 +272,10 @@ mod route_bound {
     pub fn list(trail: &mut Trail, params: &Params<'_>) -> Result<(), Error> {
         let category = params.string(0)?.to_owned();
         let page = params.get(1).and_then(Value::as_u64).unwrap_or(1);
-        trail.push_link(format!("{category}, page {page}"), format!("/photos/{category}?page={page}"));
+        trail.push_link(
+            format!("{category}, page {page}"),
+            format!("/photos/{category}?page={page}"),
+        );
         Ok(())
     }
 
@@ -394,7 +409,10 @@ struct DefinitionsProvider;
 impl laravel::foundation::ServiceProvider for DefinitionsProvider {
     async fn boot(&self, app: &laravel::container::Container) -> laravel::Result<()> {
         let breadcrumbs = app.resolve::<Breadcrumbs>().await?;
-        let define = DEFINITIONS.lock().unwrap_or_else(std::sync::PoisonError::into_inner).unwrap();
+        let define = DEFINITIONS
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .unwrap();
         define(&breadcrumbs)?;
         Ok(())
     }
@@ -414,7 +432,9 @@ fn write_views(root: &Path) {
 fn app(define: Define) -> (Application, tempfile::TempDir) {
     let root = tempfile::tempdir().unwrap();
     write_views(root.path());
-    *DEFINITIONS.lock().unwrap_or_else(std::sync::PoisonError::into_inner) = Some(define);
+    *DEFINITIONS
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner) = Some(define);
     let app = Application::configure()
         .for_testing(root.path())
         .with_config(|config: &mut laravel::config::Config, _| {
@@ -486,10 +506,15 @@ async fn the_route_bound_snippets_render() {
 
     // A handler that passes its model, with the trail attached by `nest`.
     let body = app.get("/model/7").await.text();
-    assert!(body.starts_with("Photo 7: <nav aria-label=\"breadcrumb\">"), "{body}");
+    assert!(
+        body.starts_with("Photo 7: <nav aria-label=\"breadcrumb\">"),
+        "{body}"
+    );
 
     // The override of a request.
-    let breadcrumbs = app.scope(async || laravel::resolve::<Breadcrumbs>().await.unwrap()).await;
+    let breadcrumbs = app
+        .scope(async || laravel::resolve::<Breadcrumbs>().await.unwrap())
+        .await;
     route_bound::preview(&breadcrumbs, &json!(photo()));
 }
 
@@ -512,14 +537,19 @@ async fn the_view_snippets_render() {
     // The head carries JSON-LD and the body the Bootstrap view.
     let body = app.get("/page").await.text();
     assert!(
-        body.starts_with("<head>\n    <script type=\"application/ld+json\">{\"@context\":\"https:\\/\\/schema.org\""),
+        body.starts_with(
+            "<head>\n    <script type=\"application/ld+json\">{\"@context\":\"https:\\/\\/schema.org\""
+        ),
         "{body}"
     );
     assert!(
         body.contains(r#""name":"Harbour","image":"\/images\/7.jpg""#),
         "{body}"
     );
-    assert!(body.contains("</script>\n\n</head>\n<body>\n    <nav aria-label=\"breadcrumb\">"), "{body}");
+    assert!(
+        body.contains("</script>\n\n</head>\n<body>\n    <nav aria-label=\"breadcrumb\">"),
+        "{body}"
+    );
 
     // The data helpers, on a route with a definition.
     let body = app.get("/helpers").await.text();
@@ -534,7 +564,10 @@ async fn the_view_snippets_render() {
                 .unwrap()
                 .render()
                 .unwrap();
-            let tailwind = views::render(&breadcrumbs, &[json!(photo())]).unwrap().render().unwrap();
+            let tailwind = views::render(&breadcrumbs, &[json!(photo())])
+                .unwrap()
+                .render()
+                .unwrap();
             (crumbs, tailwind)
         })
         .await;
@@ -550,8 +583,14 @@ async fn the_view_snippets_render() {
             "    </nav>\n"
         )
     );
-    assert!(tailwind.as_str().starts_with("<nav class=\"container mx-auto\">"), "{tailwind}");
+    assert!(
+        tailwind.as_str().starts_with("<nav class=\"container mx-auto\">"),
+        "{tailwind}"
+    );
     // The override, in a request: the route's own definition is not used.
     let overridden = app.get("/overridden").await.text();
-    assert!(overridden.contains("<li class=\"breadcrumb-item active\" aria-current=\"page\">Harbour</li>"), "{overridden}");
+    assert!(
+        overridden.contains("<li class=\"breadcrumb-item active\" aria-current=\"page\">Harbour</li>"),
+        "{overridden}"
+    );
 }

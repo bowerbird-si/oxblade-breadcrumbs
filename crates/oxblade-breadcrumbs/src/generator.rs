@@ -10,12 +10,8 @@ pub trait Generator: Send + Sync {
     ///
     /// Whatever a definition or hook returns, and `Error::InvalidBreadcrumb` when no definition
     /// has the name.
-    fn generate(
-        &self,
-        definitions: &Definitions,
-        name: &str,
-        params: &Params<'_>,
-    ) -> Result<Vec<Breadcrumb>>;
+    fn generate(&self, definitions: &Definitions, name: &str, params: &Params<'_>)
+    -> Result<Vec<Breadcrumb>>;
 }
 
 /// The default generator, PHP's `Generator::generate`: the `before` hooks, the definition, then

@@ -59,10 +59,19 @@ async fn a_missing_definition_fails_or_renders_nothing_by_the_switch() {
     let Err(error) = &result else {
         panic!("{result:?}");
     };
-    assert!(matches!(error, Error::InvalidBreadcrumb { route_bound: true, .. }));
+    assert!(matches!(
+        error,
+        Error::InvalidBreadcrumb {
+            route_bound: true,
+            ..
+        }
+    ));
     assert_eq!(
         error.to_string(),
-        format!("Breadcrumb not found with name \"{}::common::pages::page\"", module_path!())
+        format!(
+            "Breadcrumb not found with name \"{}::common::pages::page\"",
+            module_path!()
+        )
     );
 }
 
@@ -137,7 +146,13 @@ async fn a_fallback_and_a_shared_handler_are_named_by_the_handler() {
     ] {
         let result = run(&case("route", id)).await;
         assert!(
-            matches!(&result, Err(Error::InvalidBreadcrumb { route_bound: true, .. })),
+            matches!(
+                &result,
+                Err(Error::InvalidBreadcrumb {
+                    route_bound: true,
+                    ..
+                })
+            ),
             "{id}: {result:?}"
         );
     }
@@ -156,7 +171,9 @@ async fn a_route_outside_the_middleware_group_fails_with_a_hint() {
     assert!(handler.ends_with("pages::page"), "{handler}");
     assert_eq!(
         error.to_string(),
-        format!("The current route ({handler}) was not captured; add ShareCurrentRoute to its middleware group")
+        format!(
+            "The current route ({handler}) was not captured; add ShareCurrentRoute to its middleware group"
+        )
     );
 
     drop(world);

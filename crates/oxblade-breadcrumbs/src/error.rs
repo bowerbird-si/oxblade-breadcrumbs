@@ -85,7 +85,10 @@ impl fmt::Display for Error {
             }
             Self::ViewNotSet => out.write_str("Breadcrumbs view not specified (set the breadcrumbs view)"),
             Self::RecursionLimit { name } => {
-                write!(out, "Breadcrumb \"{name}\" nests its parents deeper than {MAX_PARENT_DEPTH} levels")
+                write!(
+                    out,
+                    "Breadcrumb \"{name}\" nests its parents deeper than {MAX_PARENT_DEPTH} levels"
+                )
             }
             Self::MissingParameter { index } => {
                 write!(out, "Breadcrumb parameter {index} is missing")
