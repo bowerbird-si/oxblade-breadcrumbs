@@ -1,8 +1,24 @@
 # oxblade-breadcrumbs
 
-Rust port of [`diglactic/laravel-breadcrumbs`](https://github.com/diglactic/laravel-breadcrumbs): rust port of diglactic/laravel-breadcrumbs: breadcrumb trails for Laravel for Rust, with bundled templates rendered by oxblade.
+Breadcrumb trails for Laravel for Rust, rendered with oxblade. This is a port of
+[diglactic/laravel-breadcrumbs](https://github.com/diglactic/laravel-breadcrumbs) 10.1: you define a trail for each
+page, each page after its parents', and render it with a bundled view or one of your own. Community package, not
+affiliated with Laravel.
+
+You define a trail once, as code, and every page that names it gets the same breadcrumbs. Eight views come with the
+package, Bootstrap 5 by default, and their HTML matches PHP's byte for byte.
 
 | If you want to… | Read |
 | --- | --- |
-| Install the package and use it for the first time | [Getting started](getting-started.md) |
-| Find the Rust equivalent of a PHP call | [Migrating from PHP](migrating-from-php.md) |
+| Install the package and render a first trail | [Getting started](getting-started.md) |
+| Define trails with parents, parameters and data | [Defining breadcrumbs](defining-breadcrumbs.md) |
+| Let a page find its trail from the current route | [Route-bound breadcrumbs](route-bound.md) |
+| Choose a bundled view, write your own or add JSON-LD | [Views](views.md) |
+| Follow complete recipes | [Cookbook](cookbook.md) |
+| Look up configuration, errors and limits | [Reference](reference.md) |
+| Move a PHP Laravel application across | [Migrating from PHP](migrating-from-php.md) |
+| Fix a failure | [Troubleshooting](troubleshooting.md) |
+| Know what the package trusts and what it leaves to you | [Security](security.md) |
+
+The [README](https://github.com/bowerbird-si/oxblade-breadcrumbs#readme) shows the parity table: 40 of the PHP
+package's 58 abilities are covered by tests against fixtures PHP generated, and 18 differ on purpose.
