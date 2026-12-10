@@ -57,7 +57,7 @@ impl<'a> Params<'a> {
     /// The parameter at `index`, converted to `T` from its JSON.
     ///
     /// PHP coerces an integer to a string when a closure interpolates it. Here a number is read
-    /// with `typed`, or turned into text with [`serde_json::Value::to_string`] through `value`.
+    /// with `typed`, or turned into text with `to_string` through `value`.
     ///
     /// # Errors
     ///

@@ -62,7 +62,7 @@ pub enum Error {
     Encode(oxblade::encode::EncodeError),
     /// A template helper rendered a view more than [`MAX_NESTED_RENDERS`] levels deep.
     NestedRenderLimit,
-    /// A route matched, but [`crate::ShareCurrentRoute`] did not run for it, so its name and
+    /// A route matched, but [`share_current_route`](crate::share_current_route) did not run for it, so its name and
     /// parameters are unknown.
     RouteNotCaptured {
         /// The path of the route's handler.

@@ -43,7 +43,7 @@ pub(crate) struct Current {
 
 /// Stores the request's route for the rest of the request, for route-bound breadcrumbs.
 ///
-/// The middleware [`ShareCurrentRoute`](crate::ShareCurrentRoute) calls this for the routes of
+/// The middleware [`share_current_route`](crate::share_current_route) calls this for the routes of
 /// the `web` group. Call it yourself from a handler, a middleware or another group when a
 /// request to a route outside that group needs route-bound breadcrumbs.
 ///
