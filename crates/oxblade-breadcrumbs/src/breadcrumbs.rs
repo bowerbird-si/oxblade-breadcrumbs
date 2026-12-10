@@ -137,7 +137,7 @@ impl Breadcrumbs {
         match name {
             Some(name) => self.definitions().contains(name),
             None => match route::current() {
-                Ok(current) => self.bound_name(&self.definitions(), &current.name).is_some(),
+                Ok(current) => self.definitions().contains(&self.definition_name(&current)),
                 Err(_) => false,
             },
         }
@@ -159,8 +159,7 @@ impl Breadcrumbs {
             Some(name) => (name.to_owned(), params.to_vec(), false),
             None => match route::current() {
                 Ok(current) => {
-                    let route_bound = current.name.clone();
-                    let name = self.bound_name(&definitions, &route_bound).unwrap_or(route_bound);
+                    let name = self.definition_name(&current);
                     (name, current.params, true)
                 }
                 Err(error @ Error::UnnamedRoute { .. }) => {
@@ -228,8 +227,10 @@ impl Breadcrumbs {
             .find(|crumb| crumb.data.get("current") != Some(&Value::Bool(false))))
     }
 
-    /// Overrides the current route for the rest of the request: PHP
-    /// `Breadcrumbs::setCurrentRoute($name, ...$params)`.
+    /// Overrides the current route for the rest of the web request: PHP
+    /// `Breadcrumbs::setCurrentRoute($name, ...$params)`. The name is looked up as it is given.
+    /// In a command, a job or outside a request, it does nothing: the override is read in a web
+    /// request only.
     pub fn set_current_route(&self, name: &str, params: &[Value]) {
         route::set_current(name, params);
     }
@@ -240,17 +241,38 @@ impl Breadcrumbs {
         route::clear_current();
     }
 
+    /// The definition a route-bound call looks up: the override's name as it is, as PHP looks
+    /// up what `setCurrentRoute` gave, or the definition the handler's path names.
+    fn definition_name(&self, current: &route::Current) -> String {
+        if current.exact {
+            current.name.clone()
+        } else {
+            self.bound_name(&current.name)
+                .unwrap_or_else(|| current.name.clone())
+        }
+    }
+
     /// The definition a route's handler path names: the definition with the handler's full path,
-    /// or else the longest one whose name ends the path after a `::`.
-    fn bound_name(&self, definitions: &Definitions, handler: &str) -> Option<String> {
+    /// or else the longest one whose name ends the path after a `::` and keeps a `::` of its own.
+    /// `photos::show` names the handler `show` of a module `photos`; `show` on its own names
+    /// nothing, as it is for calls that name their trail.
+    pub(crate) fn bound_name(&self, handler: &str) -> Option<String> {
+        let definitions = self.registry.snapshot();
         if definitions.contains(handler) {
             return Some(handler.to_owned());
         }
-        handler
-            .match_indices("::")
-            .map(|(index, _)| &handler[index + 2..])
-            .find(|candidate| definitions.contains(candidate))
-            .map(str::to_owned)
+        let mut cuts = handler.match_indices("::").map(|(index, _)| index).peekable();
+        while let Some(index) = cuts.next() {
+            // The last `::` leaves a bare name, which is never bound to a route.
+            if cuts.peek().is_none() {
+                break;
+            }
+            let candidate = &handler[index + 2..];
+            if definitions.contains(candidate) {
+                return Some(candidate.to_owned());
+            }
+        }
+        None
     }
 
     /// What a missing name does: PHP fails, or returns no breadcrumbs when the switch is off.

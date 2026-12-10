@@ -42,7 +42,7 @@ pub use breadcrumb::Breadcrumb;
 pub use breadcrumbs::{Breadcrumbs, BreadcrumbsConfig};
 pub use error::{Error, MAX_NESTED_RENDERS, MAX_PARENT_DEPTH};
 pub use generator::{Generator, TrailGenerator};
-pub use json_ld::json_ld;
+pub use json_ld::{json_ld, json_ld_of};
 pub use params::Params;
 pub use provider::{BreadcrumbsServiceProvider, share_current_route};
 pub use registry::{Definition, Definitions, Hook};

@@ -4,9 +4,10 @@ use laravel::context::Context;
 use serde::{Deserialize, Serialize, de::DeserializeOwned};
 use serde_json::Value;
 
-use crate::{Error, Result};
+use crate::{Breadcrumbs, Error, Result};
 
-/// The hidden context key of the route [`capture_current_route`](crate::capture_current_route) stored.
+/// The hidden context key of the route [`capture_current_route`](crate::capture_current_route) and
+/// [`share_current_route`](crate::share_current_route) store.
 const ROUTE_KEY: &str = "oxblade-breadcrumbs.route";
 
 /// The hidden context key of [`Breadcrumbs::set_current_route`](crate::Breadcrumbs::set_current_route).
@@ -15,14 +16,32 @@ const OVERRIDE_KEY: &str = "oxblade-breadcrumbs.override";
 /// The name PHP gives a request that matched no route.
 pub(crate) const NOT_FOUND: &str = "errors.404";
 
-/// A route as the middleware captured it.
+tokio::task_local! {
+    /// The request's full URL, for JSON-LD's fallback, while the request's handlers run. The
+    /// framework copies hidden context values into the payloads of queued jobs; a task-local
+    /// value stays with the request.
+    static REQUEST_URL: String;
+}
+
+/// What a request kept of its route. The framework copies hidden context values into the payloads
+/// of the jobs a request dispatches, so a route keeps only what route-bound calls need from it.
 #[derive(Debug, Serialize, Deserialize)]
-struct CapturedRoute {
-    handler: String,
-    uri: String,
-    method: String,
-    params: Vec<Value>,
-    full_url: String,
+enum Stored {
+    /// A route without a handler: PHP's message names its first method and its URI pattern.
+    Unnamed { method: String, uri: String },
+    /// A handler's route that no definition is bound to: the path is what a missing definition is
+    /// reported with, and what `exists` checks.
+    Handler { handler: String },
+    /// A handler's route that a definition is bound to, with the parameters the definition reads.
+    Bound { handler: String, params: Vec<Value> },
+    /// A route captured by hand, with everything.
+    Captured {
+        handler: String,
+        method: String,
+        uri: String,
+        params: Vec<Value>,
+        full_url: String,
+    },
 }
 
 /// An override set with `set_current_route`.
@@ -35,49 +54,84 @@ struct Override {
 /// What a route-bound call uses.
 #[derive(Debug)]
 pub(crate) struct Current {
-    /// The handler's path, or the override's name.
+    /// The name to look up: the override's, or the route's handler path.
     pub(crate) name: String,
-    /// The route's parameters, in the order of its pattern.
+    /// The parameters, in the order of the route's pattern.
     pub(crate) params: Vec<Value>,
+    /// Whether `name` is looked up as it is. An override is; a handler path may name a definition
+    /// by a module suffix of it.
+    pub(crate) exact: bool,
 }
 
 /// Stores the request's route for the rest of the request, for route-bound breadcrumbs.
 ///
-/// The middleware [`share_current_route`](crate::share_current_route) calls this for the routes of
-/// the `web` group. Call it yourself from a handler, a middleware or another group when a
-/// request to a route outside that group needs route-bound breadcrumbs.
+/// The middleware [`share_current_route`](crate::share_current_route) does this for the routes of
+/// the `web` group. Call it yourself from a handler, a middleware or another group when a request
+/// to a route outside that group needs route-bound breadcrumbs. It keeps everything: the handler's
+/// path, the route's parameters and the request's full URL, query string included, in the hidden
+/// context, which the framework copies into the payloads of the jobs the request dispatches.
 ///
 /// # Panics
 ///
 /// Panics outside an application, as `laravel::context::add_hidden` does.
 pub fn capture_current_route(request: &laravel::http::Request) {
+    capture(request, None);
+}
+
+/// Stores what route-bound calls need for a route the middleware handles: the parameters only
+/// when a definition is bound to the handler, and never the request's URL, which reaches JSON-LD
+/// through [`with_request_url`] instead.
+pub(crate) fn capture_bound_route(request: &laravel::http::Request, breadcrumbs: &Breadcrumbs) {
+    capture(request, Some(breadcrumbs));
+}
+
+fn capture(request: &laravel::http::Request, breadcrumbs: Option<&Breadcrumbs>) {
     let Some(route) = request.current_route() else {
         return;
     };
-    let names = parameter_names(route.domain(), route.uri());
-    let params = names
-        .iter()
-        .map(|name| {
-            route
-                .param(name)
-                .map_or(Value::Null, |value| Value::String(value.to_owned()))
-        })
-        .collect();
-    laravel::context::add_hidden(
-        ROUTE_KEY,
-        CapturedRoute {
-            handler: route.handler().to_owned(),
-            uri: route.uri().to_owned(),
-            // PHP's message names the route's first method. The framework does not expose a
-            // route's methods, and a `GET` route serves `HEAD` as well, which PHP names `GET`.
-            method: match request.method().as_str() {
-                "HEAD" => "GET".to_owned(),
-                method => method.to_owned(),
-            },
-            params,
+    let handler = route.handler().to_owned();
+    // PHP's message names the route's first method. The framework does not expose a route's
+    // methods, and a `GET` route serves `HEAD` as well, which PHP names `GET`.
+    let method = match request.method().as_str() {
+        "HEAD" => "GET".to_owned(),
+        method => method.to_owned(),
+    };
+    let uri = route.uri().to_owned();
+    // A route without a handler is described with a space: `view contact`, `redirect 302 Found → /new`.
+    let unnamed = handler.contains(' ');
+    let stored = match breadcrumbs {
+        Some(breadcrumbs) if !unnamed => {
+            if breadcrumbs.bound_name(&handler).is_some() {
+                Stored::Bound {
+                    handler,
+                    params: parameters(route),
+                }
+            } else {
+                Stored::Handler { handler }
+            }
+        }
+        Some(_) => Stored::Unnamed { method, uri },
+        None => Stored::Captured {
+            handler,
+            method,
+            uri,
+            params: parameters(route),
             full_url: request.full_url(),
         },
-    );
+    };
+    laravel::context::add_hidden(ROUTE_KEY, stored);
+}
+
+/// The route's parameters in the order of its pattern, domain labels first.
+fn parameters(route: &laravel::routing::CurrentRoute) -> Vec<Value> {
+    parameter_names(route.domain(), route.uri())
+        .into_iter()
+        .map(|name| {
+            route
+                .param(&name)
+                .map_or(Value::Null, |value| Value::String(value.to_owned()))
+        })
+        .collect()
 }
 
 /// The parameter names of a route pattern, in the order a request fills them: the domain's
@@ -128,49 +182,80 @@ fn placeholder(segment: &str) -> Option<String> {
 /// Both are read in a web request only: the framework copies hidden context values into queued
 /// jobs, and a job is not that request.
 pub(crate) fn current() -> Result<Current> {
-    if Context::current().is_some_and(|context| context.is_request()) {
+    if in_request() {
         if let Some(override_) = read::<Override>(OVERRIDE_KEY) {
             return Ok(Current {
                 name: override_.name,
                 params: override_.params,
+                exact: true,
             });
         }
-        if let Some(route) = read::<CapturedRoute>(ROUTE_KEY) {
-            // A route without a handler is described with a space: `view contact`, `redirect 302 Found → /new`.
-            if route.handler.contains(' ') {
-                return Err(Error::UnnamedRoute {
-                    method: route.method,
-                    uri: route.uri,
-                });
+        return match read::<Stored>(ROUTE_KEY) {
+            Some(Stored::Unnamed { method, uri }) => Err(Error::UnnamedRoute { method, uri }),
+            Some(Stored::Handler { handler }) => Ok(Current {
+                name: handler,
+                params: Vec::new(),
+                exact: false,
+            }),
+            Some(Stored::Bound { handler, params }) => Ok(Current {
+                name: handler,
+                params,
+                exact: false,
+            }),
+            Some(Stored::Captured {
+                handler,
+                method,
+                uri,
+                params,
+                ..
+            }) => {
+                if handler.contains(' ') {
+                    Err(Error::UnnamedRoute { method, uri })
+                } else {
+                    Ok(Current {
+                        name: handler,
+                        params,
+                        exact: false,
+                    })
+                }
             }
-            return Ok(Current {
-                name: route.handler,
-                params: route.params,
-            });
-        }
-        // Nothing was captured: either the request matched no route, or the route's middleware
-        // group does not run the middleware that captures.
-        return match matched_handler() {
-            Some(handler) => Err(Error::RouteNotCaptured { handler }),
-            None => Ok(not_found()),
+            // Nothing was captured: either the request matched no route, or the route's middleware
+            // group does not run the middleware that captures.
+            None => match matched_handler() {
+                Some(handler) => Err(Error::RouteNotCaptured { handler }),
+                None => Ok(not_found()),
+            },
         };
     }
     Ok(not_found())
 }
 
-/// The URL of the request, for JSON-LD's fallback: the captured full URL, or the application's.
+/// The URL of the request, for JSON-LD's fallback: PHP's `Request::fullUrl()`. The middleware
+/// keeps it for the request's handlers; a route captured by hand keeps it in the hidden context;
+/// outside both, it is the application's origin.
 pub(crate) fn full_url() -> String {
-    if Context::current().is_some_and(|context| context.is_request())
-        && let Some(route) = read::<CapturedRoute>(ROUTE_KEY)
+    if let Ok(url) = REQUEST_URL.try_with(String::clone) {
+        return url;
+    }
+    if in_request()
+        && let Some(Stored::Captured { full_url, .. }) = read::<Stored>(ROUTE_KEY)
     {
-        return route.full_url;
+        return full_url;
     }
     laravel::url::to("/")
 }
 
-/// Stores the override of a route-bound call. It lasts for the request.
+/// Runs the rest of the request's handling, `future`, with the request's `url` reachable by
+/// [`full_url`].
+pub(crate) async fn with_request_url<F: Future>(url: String, future: F) -> F::Output {
+    REQUEST_URL.scope(url, future).await
+}
+
+/// Stores the override of a route-bound call. It lasts for the web request, and does nothing
+/// elsewhere: a command or a job would carry it into the payload of the jobs it dispatches, and
+/// nothing there reads it.
 pub(crate) fn set_current(name: &str, params: &[Value]) {
-    if Context::current().is_none() {
+    if !in_request() {
         return;
     }
     laravel::context::add_hidden(
@@ -189,6 +274,11 @@ pub(crate) fn clear_current() {
     }
 }
 
+/// Whether this is a web request.
+fn in_request() -> bool {
+    Context::current().is_some_and(|context| context.is_request())
+}
+
 fn read<T: DeserializeOwned>(key: &str) -> Option<T> {
     Context::current()?;
     laravel::context::get_hidden(key)
@@ -198,6 +288,7 @@ fn not_found() -> Current {
     Current {
         name: NOT_FOUND.to_owned(),
         params: Vec::new(),
+        exact: false,
     }
 }
 

@@ -95,8 +95,13 @@ impl Breadcrumb {
     /// The object's fields in PHP's order: each data key in its place, and `title` and `url`
     /// where the data key they overwrite was, or after the data.
     fn fields(&self) -> impl Iterator<Item = Field<'_>> {
-        // A field that overwrites no data key goes after all of them, `title` before `url`.
-        let order = |field: usize| self.placed[field].unwrap_or(2 * self.data.len() + field);
+        // A field that overwrites no data key, or whose key is gone since `data` is public, goes
+        // after all of them, `title` before `url`.
+        let order = |field: usize| {
+            self.placed[field]
+                .filter(|at| at / 2 <= self.data.len())
+                .unwrap_or(2 * self.data.len() + field)
+        };
         let (first, second) = if order(0) <= order(1) { (0, 1) } else { (1, 0) };
         let overwritten = move |place: usize| {
             [first, second].into_iter().filter_map(move |field| {

@@ -9,10 +9,11 @@ use laravel::{
 use oxblade::{check::Signature, eval::Helper, shape::TypeDesc, value::Value};
 use oxblade_laravel::{BladeExtensions, register_blade_extensions};
 
-use crate::{Breadcrumb, Breadcrumbs, Error, MAX_NESTED_RENDERS, json_ld, route};
+use crate::{Breadcrumbs, Error, MAX_NESTED_RENDERS, json_ld_of, route};
 
 /// Registers breadcrumbs in an application: the handle in the container, the `breadcrumbs::`
-/// views, the `breadcrumbs::` template helpers, and the middleware that captures the route.
+/// views, the `breadcrumbs::` template helpers, the configuration, and the middleware that
+/// captures the route.
 ///
 /// Add it, and `oxblade_laravel::BladeServiceProvider`, to the application's providers.
 ///
@@ -80,6 +81,11 @@ impl ServiceProvider for BreadcrumbsServiceProvider {
 /// Captures the matched route for route-bound breadcrumbs. The provider appends it to the `web`
 /// group; add it to another group, or to a route, whose pages render breadcrumbs by route.
 ///
+/// It keeps the handler's path in the hidden context, and the route's parameters only when a
+/// definition is bound to that handler. The framework copies hidden values into the payloads of
+/// the jobs a request dispatches, so nothing else is kept: the request's URL, which JSON-LD
+/// takes for a breadcrumb without one, stays with the request.
+///
 /// ```no_run
 /// # use oxblade_breadcrumbs::share_current_route;
 /// # fn routes(route: &mut laravel::routing::Router) {
@@ -93,8 +99,12 @@ pub async fn share_current_route(
     request: laravel::http::Request,
     next: laravel::http::Next,
 ) -> laravel::http::Response {
-    route::capture_current_route(&request);
-    next.run(request).await
+    // JSON-LD's fallback for a breadcrumb without a URL: PHP's `Request::fullUrl()`.
+    let url = request.full_url();
+    if let Ok(breadcrumbs) = laravel::resolve::<Breadcrumbs>().await {
+        route::capture_bound_route(&request, &breadcrumbs);
+    }
+    route::with_request_url(url, next.run(request)).await
 }
 
 thread_local! {
@@ -105,16 +115,17 @@ thread_local! {
 struct Nested;
 
 impl Nested {
+    /// Counts a render a helper starts. The counter moves only for a render that is allowed:
+    /// a rejected one has no guard to undo it, and would cost the thread one level for good.
     fn enter() -> Result<Self, Error> {
-        let depth = NESTED.with(|nested| {
-            let depth = nested.get() + 1;
-            nested.set(depth);
-            depth
-        });
-        if depth > MAX_NESTED_RENDERS {
-            return Err(Error::NestedRenderLimit);
-        }
-        Ok(Self)
+        NESTED.with(|nested| {
+            let depth = nested.get();
+            if depth >= MAX_NESTED_RENDERS {
+                return Err(Error::NestedRenderLimit);
+            }
+            nested.set(depth + 1);
+            Ok(Self)
+        })
     }
 }
 
@@ -270,37 +281,12 @@ fn json_helper<'a>(args: &[Value<'a>]) -> oxblade::error::Result<Value<'a>> {
     let [crumbs] = args else {
         return Err(fault("breadcrumbs::json_ld expects the breadcrumbs"));
     };
-    let crumbs = to_breadcrumbs(&json(crumbs)?)?;
-    Ok(Value::html(json_ld(&crumbs, &route::full_url())))
-}
-
-/// Reads the breadcrumbs a template passes to `breadcrumbs::json_ld`.
-fn to_breadcrumbs(value: &serde_json::Value) -> oxblade::error::Result<Vec<Breadcrumb>> {
-    value
-        .as_array()
-        .ok_or_else(|| fault("breadcrumbs::json_ld expects the list breadcrumbs::generate returns"))?
-        .iter()
-        .map(|crumb| {
-            let object = crumb
-                .as_object()
-                .ok_or_else(|| fault("a breadcrumb is an object"))?;
-            let title = object
-                .get("title")
-                .and_then(serde_json::Value::as_str)
-                .ok_or_else(|| fault("a breadcrumb has a title"))?
-                .to_owned();
-            let url = object
-                .get("url")
-                .and_then(serde_json::Value::as_str)
-                .map(str::to_owned);
-            let data = object
-                .iter()
-                .filter(|(key, _)| key.as_str() != "title" && key.as_str() != "url")
-                .map(|(key, value)| (key.clone(), value.clone()))
-                .collect();
-            Ok(Breadcrumb::new(title, url, data))
-        })
-        .collect()
+    // PHP prints nothing when `json_encode` fails. A trail that cannot be converted, because its
+    // data nests too deep for it, gives an empty document too, not a failed page.
+    let Ok(crumbs) = json(crumbs) else {
+        return Ok(Value::html(String::new()));
+    };
+    Ok(Value::html(json_ld_of(&crumbs, &route::full_url())))
 }
 
 fn from_json<'a>(value: serde_json::Value) -> Value<'a> {
