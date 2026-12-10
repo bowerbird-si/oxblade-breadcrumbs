@@ -1,0 +1,463 @@
+{
+    "generated_by": {
+        "generator": "conformance/php/generate.php",
+        "php": "8.4.27",
+        "packages": {
+            "brick/math": "1.0.0",
+            "carbonphp/carbon-doctrine-types": "3.2.1",
+            "dflydev/dot-access-data": "v3.0.3",
+            "diglactic/laravel-breadcrumbs": "v10.1.0",
+            "doctrine/inflector": "2.1.1",
+            "doctrine/lexer": "3.0.3",
+            "dragonmantank/cron-expression": "v3.6.1",
+            "egulias/email-validator": "4.0.5",
+            "facade/ignition-contracts": "1.0.2",
+            "fruitcake/php-cors": "v1.4.0",
+            "graham-campbell/result-type": "v1.2.0",
+            "guzzlehttp/guzzle": "8.6.2",
+            "guzzlehttp/promises": "3.2.0",
+            "guzzlehttp/psr7": "3.6.0",
+            "guzzlehttp/uri-template": "v2.0.1",
+            "laravel/framework": "v13.45.0",
+            "laravel/prompts": "v0.3.28",
+            "laravel/serializable-closure": "v2.2.0",
+            "league/commonmark": "2.10.11",
+            "league/config": "v1.2.0",
+            "league/flysystem": "3.36.0",
+            "league/flysystem-local": "3.35.3",
+            "league/mime-type-detection": "1.17.0",
+            "league/uri": "7.10.1",
+            "league/uri-interfaces": "7.10.1",
+            "monolog/monolog": "3.13.0",
+            "nesbot/carbon": "3.15.2",
+            "nette/schema": "v1.4.0",
+            "nette/utils": "v4.1.6",
+            "nunomaduro/termwind": "v2.4.1",
+            "phpoption/phpoption": "1.10.0",
+            "psr/clock": "1.0.0",
+            "psr/container": "2.0.2",
+            "psr/event-dispatcher": "1.0.0",
+            "psr/http-client": "1.0.3",
+            "psr/http-factory": "1.1.0",
+            "psr/http-message": "2.0",
+            "psr/log": "3.0.2",
+            "psr/simple-cache": "3.0.0",
+            "ramsey/collection": "2.1.1",
+            "ramsey/uuid": "4.10.0",
+            "symfony/clock": "v8.2.0",
+            "symfony/console": "v8.2.0",
+            "symfony/css-selector": "v8.2.0",
+            "symfony/deprecation-contracts": "v3.8.1",
+            "symfony/error-handler": "v8.2.0",
+            "symfony/event-dispatcher": "v8.2.0",
+            "symfony/event-dispatcher-contracts": "v3.8.1",
+            "symfony/finder": "v8.2.0",
+            "symfony/http-foundation": "v8.2.0",
+            "symfony/http-kernel": "v8.2.0",
+            "symfony/mailer": "v8.2.0",
+            "symfony/mime": "v8.2.0",
+            "symfony/polyfill-ctype": "v1.37.0",
+            "symfony/polyfill-deepclone": "v1.44.1",
+            "symfony/polyfill-intl-grapheme": "v1.44.1",
+            "symfony/polyfill-intl-idn": "v1.43.0",
+            "symfony/polyfill-intl-normalizer": "v1.43.0",
+            "symfony/polyfill-mbstring": "v1.44.1",
+            "symfony/polyfill-php80": "v1.43.0",
+            "symfony/polyfill-php82": "v1.43.0",
+            "symfony/polyfill-php84": "v1.43.0",
+            "symfony/polyfill-php85": "v1.44.0",
+            "symfony/polyfill-php86": "v1.44.1",
+            "symfony/polyfill-time": "v1.42.0",
+            "symfony/process": "v8.2.0",
+            "symfony/routing": "v8.2.0",
+            "symfony/service-contracts": "v3.8.1",
+            "symfony/string": "v8.2.0",
+            "symfony/translation": "v8.2.0",
+            "symfony/translation-contracts": "v3.8.1",
+            "symfony/uid": "v8.2.0",
+            "symfony/var-dumper": "v8.2.0",
+            "tijsverkoyen/css-to-inline-styles": "v2.4.0",
+            "vlucas/phpdotenv": "v5.8.1",
+            "voku/portable-ascii": "2.1.1"
+        }
+    },
+    "group": "render",
+    "cases": [
+        {
+            "id": "bootstrap4-empty",
+            "out": ""
+        },
+        {
+            "id": "bootstrap4-single",
+            "out": "<nav aria-label=\"breadcrumb\">\n        <ol class=\"breadcrumb\">\n            \n                                    <li class=\"breadcrumb-item active\">Home</li>\n                \n                    </ol>\n    </nav>\n"
+        },
+        {
+            "id": "bootstrap4-link",
+            "out": "<nav aria-label=\"breadcrumb\">\n        <ol class=\"breadcrumb\">\n            \n                                    <li class=\"breadcrumb-item active\">Home</li>\n                \n                    </ol>\n    </nav>\n"
+        },
+        {
+            "id": "bootstrap4-mixed",
+            "out": "<nav aria-label=\"breadcrumb\">\n        <ol class=\"breadcrumb\">\n            \n                                    <li class=\"breadcrumb-item\"><a href=\"http://localhost\">Home</a></li>\n                \n            \n                                    <li class=\"breadcrumb-item active\">Blog</li>\n                \n            \n                                    <li class=\"breadcrumb-item active\">Sample Category</li>\n                \n                    </ol>\n    </nav>\n"
+        },
+        {
+            "id": "bootstrap4-last-with-url",
+            "out": "<nav aria-label=\"breadcrumb\">\n        <ol class=\"breadcrumb\">\n            \n                                    <li class=\"breadcrumb-item\"><a href=\"http://localhost\">Home</a></li>\n                \n            \n                                    <li class=\"breadcrumb-item active\">Current</li>\n                \n                    </ol>\n    </nav>\n"
+        },
+        {
+            "id": "bootstrap4-escape",
+            "out": "<nav aria-label=\"breadcrumb\">\n        <ol class=\"breadcrumb\">\n            \n                                    <li class=\"breadcrumb-item\"><a href=\"http://localhost/search?q=a&amp;b=&quot;c&quot;\">Tom &amp; &quot;Jerry&quot; &lt;b&gt;&#039;x&#039;&lt;/b&gt;</a></li>\n                \n            \n                                    <li class=\"breadcrumb-item active\">&lt;/script&gt;&lt;!--</li>\n                \n                    </ol>\n    </nav>\n"
+        },
+        {
+            "id": "bootstrap4-falsy",
+            "out": "<nav aria-label=\"breadcrumb\">\n        <ol class=\"breadcrumb\">\n            \n                                    <li class=\"breadcrumb-item active\">Empty</li>\n                \n            \n                                    <li class=\"breadcrumb-item active\">Zero</li>\n                \n            \n                                    <li class=\"breadcrumb-item active\">One</li>\n                \n                    </ol>\n    </nav>\n"
+        },
+        {
+            "id": "bootstrap4-five",
+            "out": "<nav aria-label=\"breadcrumb\">\n        <ol class=\"breadcrumb\">\n            \n                                    <li class=\"breadcrumb-item\"><a href=\"http://localhost/1\">One</a></li>\n                \n            \n                                    <li class=\"breadcrumb-item\"><a href=\"http://localhost/2\">Two</a></li>\n                \n            \n                                    <li class=\"breadcrumb-item\"><a href=\"http://localhost/3\">Three</a></li>\n                \n            \n                                    <li class=\"breadcrumb-item\"><a href=\"http://localhost/4\">Four</a></li>\n                \n            \n                                    <li class=\"breadcrumb-item active\">Five</li>\n                \n                    </ol>\n    </nav>\n"
+        },
+        {
+            "id": "bootstrap4-unicode",
+            "out": "<nav aria-label=\"breadcrumb\">\n        <ol class=\"breadcrumb\">\n            \n                                    <li class=\"breadcrumb-item active\">Café — 日本語 😀</li>\n                \n                    </ol>\n    </nav>\n"
+        },
+        {
+            "id": "bootstrap4-newline",
+            "out": "<nav aria-label=\"breadcrumb\">\n        <ol class=\"breadcrumb\">\n            \n                                    <li class=\"breadcrumb-item active\">a\nb\tc</li>\n                \n                    </ol>\n    </nav>\n"
+        },
+        {
+            "id": "bootstrap4-data",
+            "out": "<nav aria-label=\"breadcrumb\">\n        <ol class=\"breadcrumb\">\n            \n                                    <li class=\"breadcrumb-item active\">Home</li>\n                \n                    </ol>\n    </nav>\n"
+        },
+        {
+            "id": "bootstrap5-empty",
+            "out": ""
+        },
+        {
+            "id": "bootstrap5-single",
+            "out": "<nav aria-label=\"breadcrumb\">\n        <ol class=\"breadcrumb\">\n            \n                                    <li class=\"breadcrumb-item active\" aria-current=\"page\">Home</li>\n                \n                    </ol>\n    </nav>\n"
+        },
+        {
+            "id": "bootstrap5-link",
+            "out": "<nav aria-label=\"breadcrumb\">\n        <ol class=\"breadcrumb\">\n            \n                                    <li class=\"breadcrumb-item active\" aria-current=\"page\">Home</li>\n                \n                    </ol>\n    </nav>\n"
+        },
+        {
+            "id": "bootstrap5-mixed",
+            "out": "<nav aria-label=\"breadcrumb\">\n        <ol class=\"breadcrumb\">\n            \n                                    <li class=\"breadcrumb-item\"><a href=\"http://localhost\">Home</a></li>\n                \n            \n                                    <li class=\"breadcrumb-item active\" aria-current=\"page\">Blog</li>\n                \n            \n                                    <li class=\"breadcrumb-item active\" aria-current=\"page\">Sample Category</li>\n                \n                    </ol>\n    </nav>\n"
+        },
+        {
+            "id": "bootstrap5-last-with-url",
+            "out": "<nav aria-label=\"breadcrumb\">\n        <ol class=\"breadcrumb\">\n            \n                                    <li class=\"breadcrumb-item\"><a href=\"http://localhost\">Home</a></li>\n                \n            \n                                    <li class=\"breadcrumb-item active\" aria-current=\"page\">Current</li>\n                \n                    </ol>\n    </nav>\n"
+        },
+        {
+            "id": "bootstrap5-escape",
+            "out": "<nav aria-label=\"breadcrumb\">\n        <ol class=\"breadcrumb\">\n            \n                                    <li class=\"breadcrumb-item\"><a href=\"http://localhost/search?q=a&amp;b=&quot;c&quot;\">Tom &amp; &quot;Jerry&quot; &lt;b&gt;&#039;x&#039;&lt;/b&gt;</a></li>\n                \n            \n                                    <li class=\"breadcrumb-item active\" aria-current=\"page\">&lt;/script&gt;&lt;!--</li>\n                \n                    </ol>\n    </nav>\n"
+        },
+        {
+            "id": "bootstrap5-falsy",
+            "out": "<nav aria-label=\"breadcrumb\">\n        <ol class=\"breadcrumb\">\n            \n                                    <li class=\"breadcrumb-item active\" aria-current=\"page\">Empty</li>\n                \n            \n                                    <li class=\"breadcrumb-item active\" aria-current=\"page\">Zero</li>\n                \n            \n                                    <li class=\"breadcrumb-item active\" aria-current=\"page\">One</li>\n                \n                    </ol>\n    </nav>\n"
+        },
+        {
+            "id": "bootstrap5-five",
+            "out": "<nav aria-label=\"breadcrumb\">\n        <ol class=\"breadcrumb\">\n            \n                                    <li class=\"breadcrumb-item\"><a href=\"http://localhost/1\">One</a></li>\n                \n            \n                                    <li class=\"breadcrumb-item\"><a href=\"http://localhost/2\">Two</a></li>\n                \n            \n                                    <li class=\"breadcrumb-item\"><a href=\"http://localhost/3\">Three</a></li>\n                \n            \n                                    <li class=\"breadcrumb-item\"><a href=\"http://localhost/4\">Four</a></li>\n                \n            \n                                    <li class=\"breadcrumb-item active\" aria-current=\"page\">Five</li>\n                \n                    </ol>\n    </nav>\n"
+        },
+        {
+            "id": "bootstrap5-unicode",
+            "out": "<nav aria-label=\"breadcrumb\">\n        <ol class=\"breadcrumb\">\n            \n                                    <li class=\"breadcrumb-item active\" aria-current=\"page\">Café — 日本語 😀</li>\n                \n                    </ol>\n    </nav>\n"
+        },
+        {
+            "id": "bootstrap5-newline",
+            "out": "<nav aria-label=\"breadcrumb\">\n        <ol class=\"breadcrumb\">\n            \n                                    <li class=\"breadcrumb-item active\" aria-current=\"page\">a\nb\tc</li>\n                \n                    </ol>\n    </nav>\n"
+        },
+        {
+            "id": "bootstrap5-data",
+            "out": "<nav aria-label=\"breadcrumb\">\n        <ol class=\"breadcrumb\">\n            \n                                    <li class=\"breadcrumb-item active\" aria-current=\"page\">Home</li>\n                \n                    </ol>\n    </nav>\n"
+        },
+        {
+            "id": "bulma-empty",
+            "out": ""
+        },
+        {
+            "id": "bulma-single",
+            "out": "<nav class=\"breadcrumb\" aria-label=\"breadcrumbs\">\n        <ul>\n            \n                                                            <li class=\"is-active\"><a aria-current=\"page\">Home</a></li>\n                                    \n                    </ul>\n    </nav>\n"
+        },
+        {
+            "id": "bulma-link",
+            "out": "<nav class=\"breadcrumb\" aria-label=\"breadcrumbs\">\n        <ul>\n            \n                                                            <li class=\"is-active\"><a href=\"http://localhost\" aria-current=\"page\">Home</a></li>\n                                    \n                    </ul>\n    </nav>\n"
+        },
+        {
+            "id": "bulma-mixed",
+            "out": "<nav class=\"breadcrumb\" aria-label=\"breadcrumbs\">\n        <ul>\n            \n                                                            <li><a href=\"http://localhost\">Home</a></li>\n                                    \n            \n                                                            <li class=\"is-active\"><a>Blog</a></li>\n                                    \n            \n                                                            <li class=\"is-active\"><a href=\"http://localhost/blog/category/456\" aria-current=\"page\">Sample Category</a></li>\n                                    \n                    </ul>\n    </nav>\n"
+        },
+        {
+            "id": "bulma-last-with-url",
+            "out": "<nav class=\"breadcrumb\" aria-label=\"breadcrumbs\">\n        <ul>\n            \n                                                            <li><a href=\"http://localhost\">Home</a></li>\n                                    \n            \n                                                            <li class=\"is-active\"><a href=\"http://localhost/current\" aria-current=\"page\">Current</a></li>\n                                    \n                    </ul>\n    </nav>\n"
+        },
+        {
+            "id": "bulma-escape",
+            "out": "<nav class=\"breadcrumb\" aria-label=\"breadcrumbs\">\n        <ul>\n            \n                                                            <li><a href=\"http://localhost/search?q=a&amp;b=&quot;c&quot;\">Tom &amp; &quot;Jerry&quot; &lt;b&gt;&#039;x&#039;&lt;/b&gt;</a></li>\n                                    \n            \n                                                            <li class=\"is-active\"><a aria-current=\"page\">&lt;/script&gt;&lt;!--</a></li>\n                                    \n                    </ul>\n    </nav>\n"
+        },
+        {
+            "id": "bulma-falsy",
+            "out": "<nav class=\"breadcrumb\" aria-label=\"breadcrumbs\">\n        <ul>\n            \n                                                            <li class=\"is-active\"><a>Empty</a></li>\n                                    \n            \n                                                            <li class=\"is-active\"><a>Zero</a></li>\n                                    \n            \n                                                            <li class=\"is-active\"><a href=\"1\" aria-current=\"page\">One</a></li>\n                                    \n                    </ul>\n    </nav>\n"
+        },
+        {
+            "id": "bulma-five",
+            "out": "<nav class=\"breadcrumb\" aria-label=\"breadcrumbs\">\n        <ul>\n            \n                                                            <li><a href=\"http://localhost/1\">One</a></li>\n                                    \n            \n                                                            <li><a href=\"http://localhost/2\">Two</a></li>\n                                    \n            \n                                                            <li><a href=\"http://localhost/3\">Three</a></li>\n                                    \n            \n                                                            <li><a href=\"http://localhost/4\">Four</a></li>\n                                    \n            \n                                                            <li class=\"is-active\"><a href=\"http://localhost/5\" aria-current=\"page\">Five</a></li>\n                                    \n                    </ul>\n    </nav>\n"
+        },
+        {
+            "id": "bulma-unicode",
+            "out": "<nav class=\"breadcrumb\" aria-label=\"breadcrumbs\">\n        <ul>\n            \n                                                            <li class=\"is-active\"><a href=\"http://localhost/café/日本\" aria-current=\"page\">Café — 日本語 😀</a></li>\n                                    \n                    </ul>\n    </nav>\n"
+        },
+        {
+            "id": "bulma-newline",
+            "out": "<nav class=\"breadcrumb\" aria-label=\"breadcrumbs\">\n        <ul>\n            \n                                                            <li class=\"is-active\"><a href=\"http://localhost/x?a=1&amp;b=2\" aria-current=\"page\">a\nb\tc</a></li>\n                                    \n                    </ul>\n    </nav>\n"
+        },
+        {
+            "id": "bulma-data",
+            "out": "<nav class=\"breadcrumb\" aria-label=\"breadcrumbs\">\n        <ul>\n            \n                                                            <li class=\"is-active\"><a href=\"http://localhost\" aria-current=\"page\">Home</a></li>\n                                    \n                    </ul>\n    </nav>\n"
+        },
+        {
+            "id": "foundation6-empty",
+            "out": ""
+        },
+        {
+            "id": "foundation6-single",
+            "out": "<nav aria-label=\"You are here:\" role=\"navigation\">\n        <ul class=\"breadcrumbs\">\n            \n                                    <li class=\"current\"><span class=\"show-for-sr\">Current:</span> Home</li>\n                \n                    </ul>\n    </nav>\n"
+        },
+        {
+            "id": "foundation6-link",
+            "out": "<nav aria-label=\"You are here:\" role=\"navigation\">\n        <ul class=\"breadcrumbs\">\n            \n                                    <li class=\"current\"><span class=\"show-for-sr\">Current:</span> Home</li>\n                \n                    </ul>\n    </nav>\n"
+        },
+        {
+            "id": "foundation6-mixed",
+            "out": "<nav aria-label=\"You are here:\" role=\"navigation\">\n        <ul class=\"breadcrumbs\">\n            \n                                    <li><a href=\"http://localhost\">Home</a></li>\n                \n            \n                                    <li class=\"disabled\">Blog</li>\n                \n            \n                                    <li class=\"current\"><span class=\"show-for-sr\">Current:</span> Sample Category</li>\n                \n                    </ul>\n    </nav>\n"
+        },
+        {
+            "id": "foundation6-last-with-url",
+            "out": "<nav aria-label=\"You are here:\" role=\"navigation\">\n        <ul class=\"breadcrumbs\">\n            \n                                    <li><a href=\"http://localhost\">Home</a></li>\n                \n            \n                                    <li class=\"current\"><span class=\"show-for-sr\">Current:</span> Current</li>\n                \n                    </ul>\n    </nav>\n"
+        },
+        {
+            "id": "foundation6-escape",
+            "out": "<nav aria-label=\"You are here:\" role=\"navigation\">\n        <ul class=\"breadcrumbs\">\n            \n                                    <li><a href=\"http://localhost/search?q=a&amp;b=&quot;c&quot;\">Tom &amp; &quot;Jerry&quot; &lt;b&gt;&#039;x&#039;&lt;/b&gt;</a></li>\n                \n            \n                                    <li class=\"current\"><span class=\"show-for-sr\">Current:</span> &lt;/script&gt;&lt;!--</li>\n                \n                    </ul>\n    </nav>\n"
+        },
+        {
+            "id": "foundation6-falsy",
+            "out": "<nav aria-label=\"You are here:\" role=\"navigation\">\n        <ul class=\"breadcrumbs\">\n            \n                                    <li class=\"disabled\">Empty</li>\n                \n            \n                                    <li class=\"disabled\">Zero</li>\n                \n            \n                                    <li class=\"current\"><span class=\"show-for-sr\">Current:</span> One</li>\n                \n                    </ul>\n    </nav>\n"
+        },
+        {
+            "id": "foundation6-five",
+            "out": "<nav aria-label=\"You are here:\" role=\"navigation\">\n        <ul class=\"breadcrumbs\">\n            \n                                    <li><a href=\"http://localhost/1\">One</a></li>\n                \n            \n                                    <li><a href=\"http://localhost/2\">Two</a></li>\n                \n            \n                                    <li><a href=\"http://localhost/3\">Three</a></li>\n                \n            \n                                    <li><a href=\"http://localhost/4\">Four</a></li>\n                \n            \n                                    <li class=\"current\"><span class=\"show-for-sr\">Current:</span> Five</li>\n                \n                    </ul>\n    </nav>\n"
+        },
+        {
+            "id": "foundation6-unicode",
+            "out": "<nav aria-label=\"You are here:\" role=\"navigation\">\n        <ul class=\"breadcrumbs\">\n            \n                                    <li class=\"current\"><span class=\"show-for-sr\">Current:</span> Café — 日本語 😀</li>\n                \n                    </ul>\n    </nav>\n"
+        },
+        {
+            "id": "foundation6-newline",
+            "out": "<nav aria-label=\"You are here:\" role=\"navigation\">\n        <ul class=\"breadcrumbs\">\n            \n                                    <li class=\"current\"><span class=\"show-for-sr\">Current:</span> a\nb\tc</li>\n                \n                    </ul>\n    </nav>\n"
+        },
+        {
+            "id": "foundation6-data",
+            "out": "<nav aria-label=\"You are here:\" role=\"navigation\">\n        <ul class=\"breadcrumbs\">\n            \n                                    <li class=\"current\"><span class=\"show-for-sr\">Current:</span> Home</li>\n                \n                    </ul>\n    </nav>\n"
+        },
+        {
+            "id": "materialize-empty",
+            "out": ""
+        },
+        {
+            "id": "materialize-single",
+            "out": "<nav>\n        <div class=\"nav-wrapper\">\n            <div class=\"col s12\">\n                \n                                            <span class=\"breadcrumb\">Home</span>\n                    \n                            </div>\n        </div>\n    </nav>\n"
+        },
+        {
+            "id": "materialize-link",
+            "out": "<nav>\n        <div class=\"nav-wrapper\">\n            <div class=\"col s12\">\n                \n                                            <span class=\"breadcrumb\">Home</span>\n                    \n                            </div>\n        </div>\n    </nav>\n"
+        },
+        {
+            "id": "materialize-mixed",
+            "out": "<nav>\n        <div class=\"nav-wrapper\">\n            <div class=\"col s12\">\n                \n                                            <a href=\"http://localhost\" class=\"breadcrumb\">Home</a>\n                    \n                \n                                            <span class=\"breadcrumb\">Blog</span>\n                    \n                \n                                            <span class=\"breadcrumb\">Sample Category</span>\n                    \n                            </div>\n        </div>\n    </nav>\n"
+        },
+        {
+            "id": "materialize-last-with-url",
+            "out": "<nav>\n        <div class=\"nav-wrapper\">\n            <div class=\"col s12\">\n                \n                                            <a href=\"http://localhost\" class=\"breadcrumb\">Home</a>\n                    \n                \n                                            <span class=\"breadcrumb\">Current</span>\n                    \n                            </div>\n        </div>\n    </nav>\n"
+        },
+        {
+            "id": "materialize-escape",
+            "out": "<nav>\n        <div class=\"nav-wrapper\">\n            <div class=\"col s12\">\n                \n                                            <a href=\"http://localhost/search?q=a&amp;b=&quot;c&quot;\" class=\"breadcrumb\">Tom &amp; &quot;Jerry&quot; &lt;b&gt;&#039;x&#039;&lt;/b&gt;</a>\n                    \n                \n                                            <span class=\"breadcrumb\">&lt;/script&gt;&lt;!--</span>\n                    \n                            </div>\n        </div>\n    </nav>\n"
+        },
+        {
+            "id": "materialize-falsy",
+            "out": "<nav>\n        <div class=\"nav-wrapper\">\n            <div class=\"col s12\">\n                \n                                            <span class=\"breadcrumb\">Empty</span>\n                    \n                \n                                            <span class=\"breadcrumb\">Zero</span>\n                    \n                \n                                            <span class=\"breadcrumb\">One</span>\n                    \n                            </div>\n        </div>\n    </nav>\n"
+        },
+        {
+            "id": "materialize-five",
+            "out": "<nav>\n        <div class=\"nav-wrapper\">\n            <div class=\"col s12\">\n                \n                                            <a href=\"http://localhost/1\" class=\"breadcrumb\">One</a>\n                    \n                \n                                            <a href=\"http://localhost/2\" class=\"breadcrumb\">Two</a>\n                    \n                \n                                            <a href=\"http://localhost/3\" class=\"breadcrumb\">Three</a>\n                    \n                \n                                            <a href=\"http://localhost/4\" class=\"breadcrumb\">Four</a>\n                    \n                \n                                            <span class=\"breadcrumb\">Five</span>\n                    \n                            </div>\n        </div>\n    </nav>\n"
+        },
+        {
+            "id": "materialize-unicode",
+            "out": "<nav>\n        <div class=\"nav-wrapper\">\n            <div class=\"col s12\">\n                \n                                            <span class=\"breadcrumb\">Café — 日本語 😀</span>\n                    \n                            </div>\n        </div>\n    </nav>\n"
+        },
+        {
+            "id": "materialize-newline",
+            "out": "<nav>\n        <div class=\"nav-wrapper\">\n            <div class=\"col s12\">\n                \n                                            <span class=\"breadcrumb\">a\nb\tc</span>\n                    \n                            </div>\n        </div>\n    </nav>\n"
+        },
+        {
+            "id": "materialize-data",
+            "out": "<nav>\n        <div class=\"nav-wrapper\">\n            <div class=\"col s12\">\n                \n                                            <span class=\"breadcrumb\">Home</span>\n                    \n                            </div>\n        </div>\n    </nav>\n"
+        },
+        {
+            "id": "tailwind-empty",
+            "out": ""
+        },
+        {
+            "id": "tailwind-single",
+            "out": "<nav class=\"container mx-auto\">\n        <ol class=\"p-4 rounded flex flex-wrap bg-gray-300 text-sm text-gray-800\">\n            \n                                    <li>\n                        Home\n                    </li>\n                \n                \n                    </ol>\n    </nav>\n"
+        },
+        {
+            "id": "tailwind-link",
+            "out": "<nav class=\"container mx-auto\">\n        <ol class=\"p-4 rounded flex flex-wrap bg-gray-300 text-sm text-gray-800\">\n            \n                                    <li>\n                        Home\n                    </li>\n                \n                \n                    </ol>\n    </nav>\n"
+        },
+        {
+            "id": "tailwind-mixed",
+            "out": "<nav class=\"container mx-auto\">\n        <ol class=\"p-4 rounded flex flex-wrap bg-gray-300 text-sm text-gray-800\">\n            \n                                    <li>\n                        <a href=\"http://localhost\" class=\"text-blue-600 hover:text-blue-900 hover:underline focus:text-blue-900 focus:underline\">\n                            Home\n                        </a>\n                    </li>\n                \n                                    <li class=\"text-gray-500 px-2\">\n                        /\n                    </li>\n                \n            \n                                    <li>\n                        Blog\n                    </li>\n                \n                                    <li class=\"text-gray-500 px-2\">\n                        /\n                    </li>\n                \n            \n                                    <li>\n                        Sample Category\n                    </li>\n                \n                \n                    </ol>\n    </nav>\n"
+        },
+        {
+            "id": "tailwind-last-with-url",
+            "out": "<nav class=\"container mx-auto\">\n        <ol class=\"p-4 rounded flex flex-wrap bg-gray-300 text-sm text-gray-800\">\n            \n                                    <li>\n                        <a href=\"http://localhost\" class=\"text-blue-600 hover:text-blue-900 hover:underline focus:text-blue-900 focus:underline\">\n                            Home\n                        </a>\n                    </li>\n                \n                                    <li class=\"text-gray-500 px-2\">\n                        /\n                    </li>\n                \n            \n                                    <li>\n                        Current\n                    </li>\n                \n                \n                    </ol>\n    </nav>\n"
+        },
+        {
+            "id": "tailwind-escape",
+            "out": "<nav class=\"container mx-auto\">\n        <ol class=\"p-4 rounded flex flex-wrap bg-gray-300 text-sm text-gray-800\">\n            \n                                    <li>\n                        <a href=\"http://localhost/search?q=a&amp;b=&quot;c&quot;\" class=\"text-blue-600 hover:text-blue-900 hover:underline focus:text-blue-900 focus:underline\">\n                            Tom &amp; &quot;Jerry&quot; &lt;b&gt;&#039;x&#039;&lt;/b&gt;\n                        </a>\n                    </li>\n                \n                                    <li class=\"text-gray-500 px-2\">\n                        /\n                    </li>\n                \n            \n                                    <li>\n                        &lt;/script&gt;&lt;!--\n                    </li>\n                \n                \n                    </ol>\n    </nav>\n"
+        },
+        {
+            "id": "tailwind-falsy",
+            "out": "<nav class=\"container mx-auto\">\n        <ol class=\"p-4 rounded flex flex-wrap bg-gray-300 text-sm text-gray-800\">\n            \n                                    <li>\n                        Empty\n                    </li>\n                \n                                    <li class=\"text-gray-500 px-2\">\n                        /\n                    </li>\n                \n            \n                                    <li>\n                        Zero\n                    </li>\n                \n                                    <li class=\"text-gray-500 px-2\">\n                        /\n                    </li>\n                \n            \n                                    <li>\n                        One\n                    </li>\n                \n                \n                    </ol>\n    </nav>\n"
+        },
+        {
+            "id": "tailwind-five",
+            "out": "<nav class=\"container mx-auto\">\n        <ol class=\"p-4 rounded flex flex-wrap bg-gray-300 text-sm text-gray-800\">\n            \n                                    <li>\n                        <a href=\"http://localhost/1\" class=\"text-blue-600 hover:text-blue-900 hover:underline focus:text-blue-900 focus:underline\">\n                            One\n                        </a>\n                    </li>\n                \n                                    <li class=\"text-gray-500 px-2\">\n                        /\n                    </li>\n                \n            \n                                    <li>\n                        <a href=\"http://localhost/2\" class=\"text-blue-600 hover:text-blue-900 hover:underline focus:text-blue-900 focus:underline\">\n                            Two\n                        </a>\n                    </li>\n                \n                                    <li class=\"text-gray-500 px-2\">\n                        /\n                    </li>\n                \n            \n                                    <li>\n                        <a href=\"http://localhost/3\" class=\"text-blue-600 hover:text-blue-900 hover:underline focus:text-blue-900 focus:underline\">\n                            Three\n                        </a>\n                    </li>\n                \n                                    <li class=\"text-gray-500 px-2\">\n                        /\n                    </li>\n                \n            \n                                    <li>\n                        <a href=\"http://localhost/4\" class=\"text-blue-600 hover:text-blue-900 hover:underline focus:text-blue-900 focus:underline\">\n                            Four\n                        </a>\n                    </li>\n                \n                                    <li class=\"text-gray-500 px-2\">\n                        /\n                    </li>\n                \n            \n                                    <li>\n                        Five\n                    </li>\n                \n                \n                    </ol>\n    </nav>\n"
+        },
+        {
+            "id": "tailwind-unicode",
+            "out": "<nav class=\"container mx-auto\">\n        <ol class=\"p-4 rounded flex flex-wrap bg-gray-300 text-sm text-gray-800\">\n            \n                                    <li>\n                        Café — 日本語 😀\n                    </li>\n                \n                \n                    </ol>\n    </nav>\n"
+        },
+        {
+            "id": "tailwind-newline",
+            "out": "<nav class=\"container mx-auto\">\n        <ol class=\"p-4 rounded flex flex-wrap bg-gray-300 text-sm text-gray-800\">\n            \n                                    <li>\n                        a\nb\tc\n                    </li>\n                \n                \n                    </ol>\n    </nav>\n"
+        },
+        {
+            "id": "tailwind-data",
+            "out": "<nav class=\"container mx-auto\">\n        <ol class=\"p-4 rounded flex flex-wrap bg-gray-300 text-sm text-gray-800\">\n            \n                                    <li>\n                        Home\n                    </li>\n                \n                \n                    </ol>\n    </nav>\n"
+        },
+        {
+            "id": "uikit-empty",
+            "out": ""
+        },
+        {
+            "id": "uikit-single",
+            "out": "<ul class=\"uk-breadcrumb\">\n                                    <li><span>Home</span></li>\n                        </ul>\n"
+        },
+        {
+            "id": "uikit-link",
+            "out": "<ul class=\"uk-breadcrumb\">\n                                    <li><span>Home</span></li>\n                        </ul>\n"
+        },
+        {
+            "id": "uikit-mixed",
+            "out": "<ul class=\"uk-breadcrumb\">\n                                    <li><a href=\"http://localhost\">Home</a></li>\n                                                <li class=\"uk-disabled\"><a>Blog</a></li>\n                                                <li><span>Sample Category</span></li>\n                        </ul>\n"
+        },
+        {
+            "id": "uikit-last-with-url",
+            "out": "<ul class=\"uk-breadcrumb\">\n                                    <li><a href=\"http://localhost\">Home</a></li>\n                                                <li><span>Current</span></li>\n                        </ul>\n"
+        },
+        {
+            "id": "uikit-escape",
+            "out": "<ul class=\"uk-breadcrumb\">\n                                    <li><a href=\"http://localhost/search?q=a&amp;b=&quot;c&quot;\">Tom &amp; &quot;Jerry&quot; &lt;b&gt;&#039;x&#039;&lt;/b&gt;</a></li>\n                                                <li><span>&lt;/script&gt;&lt;!--</span></li>\n                        </ul>\n"
+        },
+        {
+            "id": "uikit-falsy",
+            "out": "<ul class=\"uk-breadcrumb\">\n                                    <li class=\"uk-disabled\"><a>Empty</a></li>\n                                                <li class=\"uk-disabled\"><a>Zero</a></li>\n                                                <li><span>One</span></li>\n                        </ul>\n"
+        },
+        {
+            "id": "uikit-five",
+            "out": "<ul class=\"uk-breadcrumb\">\n                                    <li><a href=\"http://localhost/1\">One</a></li>\n                                                <li><a href=\"http://localhost/2\">Two</a></li>\n                                                <li><a href=\"http://localhost/3\">Three</a></li>\n                                                <li><a href=\"http://localhost/4\">Four</a></li>\n                                                <li><span>Five</span></li>\n                        </ul>\n"
+        },
+        {
+            "id": "uikit-unicode",
+            "out": "<ul class=\"uk-breadcrumb\">\n                                    <li><span>Café — 日本語 😀</span></li>\n                        </ul>\n"
+        },
+        {
+            "id": "uikit-newline",
+            "out": "<ul class=\"uk-breadcrumb\">\n                                    <li><span>a\nb\tc</span></li>\n                        </ul>\n"
+        },
+        {
+            "id": "uikit-data",
+            "out": "<ul class=\"uk-breadcrumb\">\n                                    <li><span>Home</span></li>\n                        </ul>\n"
+        },
+        {
+            "id": "json-ld-empty",
+            "out": "<script type=\"application/ld+json\">{\"@context\":\"https:\\/\\/schema.org\",\"@type\":\"BreadcrumbList\",\"itemListElement\":[]}</script>\n"
+        },
+        {
+            "id": "json-ld-single",
+            "out": "<script type=\"application/ld+json\">{\"@context\":\"https:\\/\\/schema.org\",\"@type\":\"BreadcrumbList\",\"itemListElement\":[{\"@type\":\"ListItem\",\"position\":1,\"item\":{\"@id\":\"http:\\/\\/localhost\",\"name\":\"Home\",\"image\":null}}]}</script>\n"
+        },
+        {
+            "id": "json-ld-link",
+            "out": "<script type=\"application/ld+json\">{\"@context\":\"https:\\/\\/schema.org\",\"@type\":\"BreadcrumbList\",\"itemListElement\":[{\"@type\":\"ListItem\",\"position\":1,\"item\":{\"@id\":\"http:\\/\\/localhost\",\"name\":\"Home\",\"image\":null}}]}</script>\n"
+        },
+        {
+            "id": "json-ld-mixed",
+            "out": "<script type=\"application/ld+json\">{\"@context\":\"https:\\/\\/schema.org\",\"@type\":\"BreadcrumbList\",\"itemListElement\":[{\"@type\":\"ListItem\",\"position\":1,\"item\":{\"@id\":\"http:\\/\\/localhost\",\"name\":\"Home\",\"image\":null}},{\"@type\":\"ListItem\",\"position\":2,\"item\":{\"@id\":\"http:\\/\\/localhost\",\"name\":\"Blog\",\"image\":null}},{\"@type\":\"ListItem\",\"position\":3,\"item\":{\"@id\":\"http:\\/\\/localhost\\/blog\\/category\\/456\",\"name\":\"Sample Category\",\"image\":null}}]}</script>\n"
+        },
+        {
+            "id": "json-ld-last-with-url",
+            "out": "<script type=\"application/ld+json\">{\"@context\":\"https:\\/\\/schema.org\",\"@type\":\"BreadcrumbList\",\"itemListElement\":[{\"@type\":\"ListItem\",\"position\":1,\"item\":{\"@id\":\"http:\\/\\/localhost\",\"name\":\"Home\",\"image\":null}},{\"@type\":\"ListItem\",\"position\":2,\"item\":{\"@id\":\"http:\\/\\/localhost\\/current\",\"name\":\"Current\",\"image\":null}}]}</script>\n"
+        },
+        {
+            "id": "json-ld-escape",
+            "out": "<script type=\"application/ld+json\">{\"@context\":\"https:\\/\\/schema.org\",\"@type\":\"BreadcrumbList\",\"itemListElement\":[{\"@type\":\"ListItem\",\"position\":1,\"item\":{\"@id\":\"http:\\/\\/localhost\\/search?q=a&b=\\\"c\\\"\",\"name\":\"Tom & \\\"Jerry\\\" <b>'x'<\\/b>\",\"image\":null}},{\"@type\":\"ListItem\",\"position\":2,\"item\":{\"@id\":\"http:\\/\\/localhost\",\"name\":\"<\\/script><!--\",\"image\":null}}]}</script>\n"
+        },
+        {
+            "id": "json-ld-image-string",
+            "out": "<script type=\"application/ld+json\">{\"@context\":\"https:\\/\\/schema.org\",\"@type\":\"BreadcrumbList\",\"itemListElement\":[{\"@type\":\"ListItem\",\"position\":1,\"item\":{\"@id\":\"http:\\/\\/localhost\",\"name\":\"Home\",\"image\":\"http:\\/\\/localhost\\/i.png\"}}]}</script>\n"
+        },
+        {
+            "id": "json-ld-image-nested",
+            "out": "<script type=\"application/ld+json\">{\"@context\":\"https:\\/\\/schema.org\",\"@type\":\"BreadcrumbList\",\"itemListElement\":[{\"@type\":\"ListItem\",\"position\":1,\"item\":{\"@id\":\"http:\\/\\/localhost\",\"name\":\"Home\",\"image\":{\"url\":\"http:\\/\\/localhost\\/i.png\",\"width\":640,\"tags\":[\"a\",\"b\"]}}}]}</script>\n"
+        },
+        {
+            "id": "json-ld-image-number",
+            "out": "<script type=\"application/ld+json\">{\"@context\":\"https:\\/\\/schema.org\",\"@type\":\"BreadcrumbList\",\"itemListElement\":[{\"@type\":\"ListItem\",\"position\":1,\"item\":{\"@id\":\"http:\\/\\/localhost\",\"name\":\"Home\",\"image\":1.5}}]}</script>\n"
+        },
+        {
+            "id": "json-ld-image-int",
+            "out": "<script type=\"application/ld+json\">{\"@context\":\"https:\\/\\/schema.org\",\"@type\":\"BreadcrumbList\",\"itemListElement\":[{\"@type\":\"ListItem\",\"position\":1,\"item\":{\"@id\":\"http:\\/\\/localhost\",\"name\":\"Home\",\"image\":12}}]}</script>\n"
+        },
+        {
+            "id": "json-ld-image-bool",
+            "out": "<script type=\"application/ld+json\">{\"@context\":\"https:\\/\\/schema.org\",\"@type\":\"BreadcrumbList\",\"itemListElement\":[{\"@type\":\"ListItem\",\"position\":1,\"item\":{\"@id\":\"http:\\/\\/localhost\",\"name\":\"Home\",\"image\":true}}]}</script>\n"
+        },
+        {
+            "id": "json-ld-image-null",
+            "out": "<script type=\"application/ld+json\">{\"@context\":\"https:\\/\\/schema.org\",\"@type\":\"BreadcrumbList\",\"itemListElement\":[{\"@type\":\"ListItem\",\"position\":1,\"item\":{\"@id\":\"http:\\/\\/localhost\",\"name\":\"Home\",\"image\":null}}]}</script>\n"
+        },
+        {
+            "id": "json-ld-no-url",
+            "out": "<script type=\"application/ld+json\">{\"@context\":\"https:\\/\\/schema.org\",\"@type\":\"BreadcrumbList\",\"itemListElement\":[{\"@type\":\"ListItem\",\"position\":1,\"item\":{\"@id\":\"http:\\/\\/localhost\",\"name\":\"Now\",\"image\":null}}]}</script>\n"
+        },
+        {
+            "id": "custom-view-empty",
+            "out": "<p>No breadcrumbs</p>\n"
+        },
+        {
+            "id": "custom-view-mixed",
+            "out": "<ul class=\"crumbs\">\n                    <li>0:Home (http://localhost)</li>\n                    <li>1:Blog</li>\n                    <li>2:Sample Category (http://localhost/blog/category/456)</li>\n            </ul>\n"
+        },
+        {
+            "id": "custom-view-escape",
+            "out": "<ul class=\"crumbs\">\n                    <li>0:Tom &amp; &quot;Jerry&quot; &lt;b&gt;&#039;x&#039;&lt;/b&gt; (http://localhost/search?q=a&amp;b=&quot;c&quot;)</li>\n                    <li>1:&lt;/script&gt;&lt;!--</li>\n            </ul>\n"
+        },
+        {
+            "id": "custom-view-data",
+            "out": "<ul class=\"crumbs\">\n                    <li>0:Home (http://localhost)</li>\n            </ul>\n"
+        }
+    ]
+}

@@ -1,0 +1,612 @@
+{
+    "generated_by": {
+        "generator": "conformance/php/generate.php",
+        "php": "8.4.27",
+        "packages": {
+            "brick/math": "1.0.0",
+            "carbonphp/carbon-doctrine-types": "3.2.1",
+            "dflydev/dot-access-data": "v3.0.3",
+            "diglactic/laravel-breadcrumbs": "v10.1.0",
+            "doctrine/inflector": "2.1.1",
+            "doctrine/lexer": "3.0.3",
+            "dragonmantank/cron-expression": "v3.6.1",
+            "egulias/email-validator": "4.0.5",
+            "facade/ignition-contracts": "1.0.2",
+            "fruitcake/php-cors": "v1.4.0",
+            "graham-campbell/result-type": "v1.2.0",
+            "guzzlehttp/guzzle": "8.6.2",
+            "guzzlehttp/promises": "3.2.0",
+            "guzzlehttp/psr7": "3.6.0",
+            "guzzlehttp/uri-template": "v2.0.1",
+            "laravel/framework": "v13.45.0",
+            "laravel/prompts": "v0.3.28",
+            "laravel/serializable-closure": "v2.2.0",
+            "league/commonmark": "2.10.11",
+            "league/config": "v1.2.0",
+            "league/flysystem": "3.36.0",
+            "league/flysystem-local": "3.35.3",
+            "league/mime-type-detection": "1.17.0",
+            "league/uri": "7.10.1",
+            "league/uri-interfaces": "7.10.1",
+            "monolog/monolog": "3.13.0",
+            "nesbot/carbon": "3.15.2",
+            "nette/schema": "v1.4.0",
+            "nette/utils": "v4.1.6",
+            "nunomaduro/termwind": "v2.4.1",
+            "phpoption/phpoption": "1.10.0",
+            "psr/clock": "1.0.0",
+            "psr/container": "2.0.2",
+            "psr/event-dispatcher": "1.0.0",
+            "psr/http-client": "1.0.3",
+            "psr/http-factory": "1.1.0",
+            "psr/http-message": "2.0",
+            "psr/log": "3.0.2",
+            "psr/simple-cache": "3.0.0",
+            "ramsey/collection": "2.1.1",
+            "ramsey/uuid": "4.10.0",
+            "symfony/clock": "v8.2.0",
+            "symfony/console": "v8.2.0",
+            "symfony/css-selector": "v8.2.0",
+            "symfony/deprecation-contracts": "v3.8.1",
+            "symfony/error-handler": "v8.2.0",
+            "symfony/event-dispatcher": "v8.2.0",
+            "symfony/event-dispatcher-contracts": "v3.8.1",
+            "symfony/finder": "v8.2.0",
+            "symfony/http-foundation": "v8.2.0",
+            "symfony/http-kernel": "v8.2.0",
+            "symfony/mailer": "v8.2.0",
+            "symfony/mime": "v8.2.0",
+            "symfony/polyfill-ctype": "v1.37.0",
+            "symfony/polyfill-deepclone": "v1.44.1",
+            "symfony/polyfill-intl-grapheme": "v1.44.1",
+            "symfony/polyfill-intl-idn": "v1.43.0",
+            "symfony/polyfill-intl-normalizer": "v1.43.0",
+            "symfony/polyfill-mbstring": "v1.44.1",
+            "symfony/polyfill-php80": "v1.43.0",
+            "symfony/polyfill-php82": "v1.43.0",
+            "symfony/polyfill-php84": "v1.43.0",
+            "symfony/polyfill-php85": "v1.44.0",
+            "symfony/polyfill-php86": "v1.44.1",
+            "symfony/polyfill-time": "v1.42.0",
+            "symfony/process": "v8.2.0",
+            "symfony/routing": "v8.2.0",
+            "symfony/service-contracts": "v3.8.1",
+            "symfony/string": "v8.2.0",
+            "symfony/translation": "v8.2.0",
+            "symfony/translation-contracts": "v3.8.1",
+            "symfony/uid": "v8.2.0",
+            "symfony/var-dumper": "v8.2.0",
+            "tijsverkoyen/css-to-inline-styles": "v2.4.0",
+            "vlucas/phpdotenv": "v5.8.1",
+            "voku/portable-ascii": "2.1.1"
+        }
+    },
+    "group": "generate",
+    "cases": [
+        {
+            "id": "basic-about",
+            "out": [
+                {
+                    "title": "Home",
+                    "url": "http://localhost"
+                },
+                {
+                    "title": "About",
+                    "url": "http://localhost/about"
+                }
+            ]
+        },
+        {
+            "id": "basic-post",
+            "out": [
+                {
+                    "title": "Home",
+                    "url": "http://localhost"
+                },
+                {
+                    "title": "Blog",
+                    "url": "http://localhost/blog"
+                },
+                {
+                    "title": "Sample Category",
+                    "url": "http://localhost/blog/category/456"
+                },
+                {
+                    "title": "Sample Post",
+                    "url": "http://localhost/blog/post/123"
+                }
+            ]
+        },
+        {
+            "id": "no-url",
+            "out": [
+                {
+                    "title": "Home",
+                    "url": null
+                }
+            ]
+        },
+        {
+            "id": "custom-data",
+            "out": [
+                {
+                    "icon": "home.png",
+                    "title": "Home",
+                    "url": "/"
+                }
+            ]
+        },
+        {
+            "id": "data-title-url-overwritten",
+            "out": [
+                {
+                    "title": "Real title",
+                    "url": "/real",
+                    "icon": "x"
+                }
+            ]
+        },
+        {
+            "id": "data-numeric-keys-kept",
+            "out": [
+                {
+                    "0": "a",
+                    "1": "b",
+                    "icon": "i",
+                    "title": "Home",
+                    "url": null
+                }
+            ]
+        },
+        {
+            "id": "hooks-page-one",
+            "out": [
+                {
+                    "title": "Before",
+                    "url": null
+                },
+                {
+                    "title": "Home",
+                    "url": "http://localhost"
+                }
+            ]
+        },
+        {
+            "id": "repeated-push",
+            "out": [
+                {
+                    "title": "Blog",
+                    "url": "http://localhost"
+                },
+                {
+                    "title": "Category 1",
+                    "url": "http://localhost/category/1"
+                },
+                {
+                    "title": "Category 2",
+                    "url": "http://localhost/category/2"
+                },
+                {
+                    "title": "Category 3",
+                    "url": "http://localhost/category/3"
+                }
+            ]
+        },
+        {
+            "id": "recursive-call",
+            "out": [
+                {
+                    "title": "Blog",
+                    "url": "http://localhost"
+                },
+                {
+                    "title": "Category 1",
+                    "url": "http://localhost/category/1"
+                },
+                {
+                    "title": "Category 2",
+                    "url": "http://localhost/category/2"
+                },
+                {
+                    "title": "Category 3",
+                    "url": "http://localhost/category/3"
+                }
+            ]
+        },
+        {
+            "id": "recursive-call-root",
+            "out": [
+                {
+                    "title": "Blog",
+                    "url": "http://localhost"
+                },
+                {
+                    "title": "Category 1",
+                    "url": "http://localhost/category/1"
+                }
+            ]
+        },
+        {
+            "id": "chained-calls",
+            "out": [
+                {
+                    "title": "Some Data",
+                    "url": null
+                },
+                {
+                    "title": "Another Set",
+                    "url": null
+                },
+                {
+                    "title": "Yet Another",
+                    "url": null
+                }
+            ]
+        },
+        {
+            "id": "two-params",
+            "out": [
+                {
+                    "title": "Sample 1, 2",
+                    "url": null
+                }
+            ]
+        },
+        {
+            "id": "current-flag",
+            "out": [
+                {
+                    "title": "Home",
+                    "url": "http://localhost"
+                },
+                {
+                    "title": "Post 1",
+                    "url": "http://localhost/blog/post/1"
+                },
+                {
+                    "current": false,
+                    "title": "Page 2",
+                    "url": null
+                }
+            ]
+        },
+        {
+            "id": "missing-named",
+            "exception": {
+                "class": "Diglactic\\Breadcrumbs\\Exceptions\\InvalidBreadcrumbException",
+                "message": "Breadcrumb not found with name \"invalid\""
+            }
+        },
+        {
+            "id": "missing-named-disabled",
+            "out": []
+        },
+        {
+            "id": "missing-parent",
+            "exception": {
+                "class": "Diglactic\\Breadcrumbs\\Exceptions\\InvalidBreadcrumbException",
+                "message": "Breadcrumb not found with name \"nope\""
+            }
+        },
+        {
+            "id": "missing-parent-disabled",
+            "out": []
+        },
+        {
+            "id": "extra-params-ignored",
+            "out": [
+                {
+                    "title": "Home",
+                    "url": "http://localhost"
+                }
+            ]
+        },
+        {
+            "id": "empty-definition",
+            "out": []
+        },
+        {
+            "id": "hooks-around-empty-root",
+            "out": [
+                {
+                    "title": "Before",
+                    "url": null
+                },
+                {
+                    "title": "After",
+                    "url": null
+                }
+            ]
+        },
+        {
+            "id": "hooks-before-missing-root",
+            "exception": {
+                "class": "Diglactic\\Breadcrumbs\\Exceptions\\InvalidBreadcrumbException",
+                "message": "Breadcrumb not found with name \"invalid\""
+            }
+        },
+        {
+            "id": "hooks-before-missing-root-disabled",
+            "out": []
+        },
+        {
+            "id": "deep-chain-40",
+            "out": [
+                {
+                    "title": "Level 0",
+                    "url": null
+                },
+                {
+                    "title": "Level 1",
+                    "url": null
+                },
+                {
+                    "title": "Level 2",
+                    "url": null
+                },
+                {
+                    "title": "Level 3",
+                    "url": null
+                },
+                {
+                    "title": "Level 4",
+                    "url": null
+                },
+                {
+                    "title": "Level 5",
+                    "url": null
+                },
+                {
+                    "title": "Level 6",
+                    "url": null
+                },
+                {
+                    "title": "Level 7",
+                    "url": null
+                },
+                {
+                    "title": "Level 8",
+                    "url": null
+                },
+                {
+                    "title": "Level 9",
+                    "url": null
+                },
+                {
+                    "title": "Level 10",
+                    "url": null
+                },
+                {
+                    "title": "Level 11",
+                    "url": null
+                },
+                {
+                    "title": "Level 12",
+                    "url": null
+                },
+                {
+                    "title": "Level 13",
+                    "url": null
+                },
+                {
+                    "title": "Level 14",
+                    "url": null
+                },
+                {
+                    "title": "Level 15",
+                    "url": null
+                },
+                {
+                    "title": "Level 16",
+                    "url": null
+                },
+                {
+                    "title": "Level 17",
+                    "url": null
+                },
+                {
+                    "title": "Level 18",
+                    "url": null
+                },
+                {
+                    "title": "Level 19",
+                    "url": null
+                },
+                {
+                    "title": "Level 20",
+                    "url": null
+                },
+                {
+                    "title": "Level 21",
+                    "url": null
+                },
+                {
+                    "title": "Level 22",
+                    "url": null
+                },
+                {
+                    "title": "Level 23",
+                    "url": null
+                },
+                {
+                    "title": "Level 24",
+                    "url": null
+                },
+                {
+                    "title": "Level 25",
+                    "url": null
+                },
+                {
+                    "title": "Level 26",
+                    "url": null
+                },
+                {
+                    "title": "Level 27",
+                    "url": null
+                },
+                {
+                    "title": "Level 28",
+                    "url": null
+                },
+                {
+                    "title": "Level 29",
+                    "url": null
+                },
+                {
+                    "title": "Level 30",
+                    "url": null
+                },
+                {
+                    "title": "Level 31",
+                    "url": null
+                },
+                {
+                    "title": "Level 32",
+                    "url": null
+                },
+                {
+                    "title": "Level 33",
+                    "url": null
+                },
+                {
+                    "title": "Level 34",
+                    "url": null
+                },
+                {
+                    "title": "Level 35",
+                    "url": null
+                },
+                {
+                    "title": "Level 36",
+                    "url": null
+                },
+                {
+                    "title": "Level 37",
+                    "url": null
+                },
+                {
+                    "title": "Level 38",
+                    "url": null
+                },
+                {
+                    "title": "Level 39",
+                    "url": null
+                },
+                {
+                    "title": "Level 40",
+                    "url": null
+                }
+            ]
+        },
+        {
+            "id": "exists-named",
+            "out": true
+        },
+        {
+            "id": "exists-missing",
+            "out": false
+        },
+        {
+            "id": "exists-null-without-route",
+            "out": false
+        },
+        {
+            "id": "exists-null-finds-404",
+            "out": true
+        },
+        {
+            "id": "current-ignores-flag",
+            "out": {
+                "title": "Post 1",
+                "url": "http://localhost/blog/post/1"
+            }
+        },
+        {
+            "id": "current-last-wins",
+            "out": {
+                "title": "Sample Post",
+                "url": "http://localhost/blog/post/123"
+            }
+        },
+        {
+            "id": "current-null-flag",
+            "out": {
+                "current": null,
+                "title": "Last",
+                "url": null
+            }
+        },
+        {
+            "id": "current-zero-flag",
+            "out": {
+                "current": 0,
+                "title": "Last",
+                "url": null
+            }
+        },
+        {
+            "id": "current-string-zero-flag",
+            "out": {
+                "current": "0",
+                "title": "Last",
+                "url": null
+            }
+        },
+        {
+            "id": "current-false-flag",
+            "out": {
+                "title": "Home",
+                "url": "http://localhost"
+            }
+        },
+        {
+            "id": "current-empty",
+            "out": null
+        },
+        {
+            "id": "set-current-route",
+            "out": [
+                {
+                    "title": "Sample 1, 2",
+                    "url": null
+                }
+            ]
+        },
+        {
+            "id": "set-current-route-render",
+            "out": "<nav aria-label=\"breadcrumb\">\n        <ol class=\"breadcrumb\">\n            \n                                    <li class=\"breadcrumb-item active\" aria-current=\"page\">Sample 1, 2</li>\n                \n                    </ol>\n    </nav>\n"
+        },
+        {
+            "id": "set-current-route-params-discarded",
+            "out": [
+                {
+                    "title": "Sample 1, 2",
+                    "url": null
+                }
+            ]
+        },
+        {
+            "id": "set-current-route-clear",
+            "exception": {
+                "class": "Diglactic\\Breadcrumbs\\Exceptions\\InvalidBreadcrumbException",
+                "message": "Breadcrumb not found with name \"errors.404\""
+            }
+        },
+        {
+            "id": "page-in-blade",
+            "out": "<main><nav aria-label=\"breadcrumb\">\n        <ol class=\"breadcrumb\">\n            \n                                    <li class=\"breadcrumb-item\"><a href=\"http://localhost\">Home</a></li>\n                \n            \n                                    <li class=\"breadcrumb-item active\" aria-current=\"page\">Page 3</li>\n                \n                    </ol>\n    </nav>\n</main>\n"
+        },
+        {
+            "id": "section-in-blade",
+            "out": "<html><body>    <nav aria-label=\"breadcrumb\">\n        <ol class=\"breadcrumb\">\n            \n                                    <li class=\"breadcrumb-item\"><a href=\"http://localhost\">Home</a></li>\n                \n            \n                                    <li class=\"breadcrumb-item active\" aria-current=\"page\">Page 3</li>\n                \n                    </ol>\n    </nav>\n\n</body></html>\n"
+        },
+        {
+            "id": "loop-over-generate",
+            "out": "<ul><li>Home</li></ul>\n"
+        },
+        {
+            "id": "render-default-home",
+            "out": "<nav aria-label=\"breadcrumb\">\n        <ol class=\"breadcrumb\">\n            \n                                    <li class=\"breadcrumb-item active\" aria-current=\"page\">Home</li>\n                \n                    </ol>\n    </nav>\n"
+        }
+    ]
+}

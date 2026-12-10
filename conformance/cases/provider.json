@@ -1,4 +1,11 @@
 {
+  "shapes": {
+    "single": [
+      {
+        "title": "Home"
+      }
+    ]
+  },
   "cases": [
     {
       "id": "views-exist",

@@ -139,6 +139,25 @@
       "uri": "/"
     },
     {
+      "id": "route-unnamed-head",
+      "fn": "get",
+      "defs": "home",
+      "routes": "unnamed",
+      "routeUri": "/blog",
+      "uri": "/blog",
+      "method": "HEAD"
+    },
+    {
+      "id": "route-json-ld-root-query",
+      "fn": "get",
+      "defs": "list",
+      "routes": "home",
+      "handler": "view-list",
+      "view": "breadcrumbs::json-ld",
+      "shape": "no-url",
+      "uri": "/?page=2&sort=desc"
+    },
+    {
       "id": "route-unnamed-disabled",
       "fn": "get",
       "defs": "home",

@@ -68,7 +68,7 @@
       ]
     },
     {
-      "id": "data-integer-keys-dropped",
+      "id": "data-numeric-keys-kept",
       "fn": "generate",
       "defs": "list",
       "name": "list",

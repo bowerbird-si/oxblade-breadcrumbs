@@ -5,7 +5,7 @@
  * Boots a fresh Laravel application for every case in ../cases, runs it through diglactic/laravel-breadcrumbs
  * and writes ../fixtures/<group>.json. Run it with `scripts/kit parity regenerate`.
  *
- * The application is bootstrapped by hand: the base path is app/, Composer package discovery supplies the
+ * The application is bootstrapped by hand: the Composer project is the base path, so package discovery supplies the
  * package's provider and the `Breadcrumbs` alias, and requests go through the HTTP kernel. Exception cases use
  * a handler that rethrows; the 404 page case uses Laravel's own handler. Only outputs are recorded.
  */
@@ -20,6 +20,7 @@ use Diglactic\Breadcrumbs\Exceptions\InvalidBreadcrumbException;
 use Diglactic\Breadcrumbs\Exceptions\UnnamedRouteException;
 use Diglactic\Breadcrumbs\Exceptions\ViewNotSetException;
 use Diglactic\Breadcrumbs\Generator;
+use Diglactic\Breadcrumbs\Manager;
 use Diglactic\Breadcrumbs\ServiceProvider;
 use Illuminate\Contracts\Console\Kernel as ConsoleKernelContract;
 use Illuminate\Contracts\Debug\ExceptionHandler;
@@ -33,7 +34,7 @@ use Illuminate\Http\Request;
 use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Support\Facades\{Config, Route, View};
 
-const BASE_PATH = __DIR__ . '/app';
+const BASE_PATH = __DIR__;
 const VIEWS = ['bootstrap4', 'bootstrap5', 'bulma', 'foundation6', 'json-ld', 'materialize', 'tailwind', 'uikit'];
 
 // --- The application -------------------------------------------------------------------------------------------
@@ -69,6 +70,10 @@ final class World
         $app->singleton(ExceptionHandler::class, ($options['handleExceptions'] ?? false) ? QuietHandler::class : RethrowingHandler::class);
 
         $app->bootstrapWith([LoadConfiguration::class, RegisterFacades::class, SetRequestForConsole::class]);
+        // A skeleton lists these providers in config/app.php; views, and so the Manager and the error pages,
+        // need them.
+        $app->register(Illuminate\Filesystem\FilesystemServiceProvider::class);
+        $app->register(Illuminate\View\ViewServiceProvider::class);
         foreach ($options['config'] ?? [] as $key => $value) {
             $app['config']->set($key, replace_base($value));
         }
@@ -113,7 +118,7 @@ function params(array $case, string $key = 'params'): array
     return array_map(objects(...), $case[$key] ?? []);
 }
 
-function define(string $set): void
+function register_definitions(string $set): void
 {
     $home = fn (Generator $trail) => $trail->push('Home', route('home'));
 
@@ -385,6 +390,9 @@ function described(Throwable $e): array
 
 function config_defaults(): array
 {
+    // The package merges its defaults when its deferred provider boots, which the first resolution of the
+    // Manager triggers, as in a real application.
+    app(Manager::class);
     $config = Config::get('breadcrumbs');
     $config['files'] = str_replace(BASE_PATH . DIRECTORY_SEPARATOR, '', $config['files']);
 
@@ -425,6 +433,12 @@ function set_current_route(array $case, bool $clear): mixed
         'view' => view($case['view'])->render(),
     };
 }
+/** Boots the package, as the first resolution of its deferred provider does in a real application. */
+function boot_package(Application $app): void
+{
+    $app->make(Manager::class);
+}
+
 
 function duplicate(): string
 {
@@ -446,7 +460,7 @@ function dispatch(array $case): mixed
     $world = World::boot($case['app'] ?? []);
     register_routes($case['routes'] ?? null, $case);
     if (isset($case['defs'])) {
-        define($case['defs']);
+        register_definitions($case['defs']);
     }
 
     return match ($case['fn']) {
@@ -474,15 +488,15 @@ function dispatch(array $case): mixed
         'config' => match ($case['probe']) {
             'defaults' => config_defaults(),
             'runtime-view' => Config::set('breadcrumbs.view', $case['view']) ?: Breadcrumbs::render($case['name'] ?? 'home')->render(),
-            'generator-binding' => get_class($world->app->make(Generator::class)),
+            'generator-binding' => boot_package($world->app) ?: get_class($world->app->make(Generator::class)),
             'generate' => Breadcrumbs::generate()->all(),
             'render' => Breadcrumbs::render($case['name'] ?? 'home')->render(),
             'exists' => Breadcrumbs::exists($case['name'] ?? 'home'),
             'deferred' => deferred_loading(),
         },
         'provider' => match ($case['probe']) {
-            'views' => array_combine($names = array_map(fn ($view) => "breadcrumbs::{$view}", $case['views']), array_map(fn ($name) => View::exists($name), $names)),
-            'publish' => [
+            'views' => boot_package($world->app) ?: array_combine($names = array_map(fn ($view) => "breadcrumbs::{$view}", $case['views']), array_map(fn ($name) => View::exists($name), $names)),
+            'publish' => boot_package($world->app) ?: [
                 'groups' => array_values(array_filter(array_keys(ServiceProvider::$publishGroups), fn ($group) => str_starts_with($group, 'breadcrumbs-'))),
                 'views' => array_map('basename', array_keys(ServiceProvider::pathsToPublish(ServiceProvider::class, 'breadcrumbs-views'))),
                 'config' => array_map('basename', array_keys(ServiceProvider::pathsToPublish(ServiceProvider::class, 'breadcrumbs-config'))),
@@ -500,6 +514,8 @@ function run_case(array $case, array $shapes): array
     if (isset($case['shape'])) {
         $case['items'] = $shapes[$case['shape']];
         $case['params'] = [$shapes[$case['shape']]];
+    } elseif (isset($case['items'])) {
+        $case['params'] = [$case['items']];
     }
 
     try {
