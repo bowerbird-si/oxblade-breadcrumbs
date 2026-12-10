@@ -1,44 +1,33 @@
-//! Fuzz target: arbitrary breadcrumbs and full URL into `json_ld`. It must not panic, and a
-//! successful result parses as JSON and contains no `<`.
+//! Fuzz target: an arbitrary JSON trail and a full URL into `json_ld_of`, the document the
+//! `breadcrumbs::json_ld` helper prints. It must not panic, and a result that is not empty parses
+//! as JSON, has an item per breadcrumb and contains no `<`.
 #![no_main]
 
 use libfuzzer_sys::fuzz_target;
-use oxblade_breadcrumbs::{Breadcrumb, json_ld};
+use oxblade_breadcrumbs::json_ld_of;
 use serde_json::Value;
 
 fuzz_target!(|bytes: &[u8]| {
     let Ok(input) = std::str::from_utf8(bytes) else {
         return;
     };
-    let Ok(document) = serde_json::from_str::<Vec<Value>>(input) else {
+    let Ok(crumbs) = serde_json::from_str::<Value>(input) else {
         return;
     };
-    let crumbs: Vec<Breadcrumb> = document
-        .iter()
-        .map(|item| {
-            let title = item
-                .get("title")
-                .and_then(Value::as_str)
-                .unwrap_or_default()
-                .to_owned();
-            let url = item.get("url").and_then(Value::as_str).map(str::to_owned);
-            let data = item
-                .as_object()
-                .map(|fields| {
-                    fields
-                        .iter()
-                        .filter(|(key, _)| key.as_str() != "title" && key.as_str() != "url")
-                        .map(|(key, value)| (key.clone(), value.clone()))
-                        .collect()
-                })
-                .unwrap_or_default();
-            Breadcrumb::new(title, url, data)
-        })
-        .collect();
-    let encoded = json_ld(&crumbs, input);
+    let encoded = json_ld_of(&crumbs, input);
     if !encoded.is_empty() {
-        let parsed: Value = serde_json::from_str(&encoded).expect("json_ld writes JSON");
-        assert_eq!(parsed["itemListElement"].as_array().map(Vec::len), Some(crumbs.len()));
+        let parsed: Value = serde_json::from_str(&encoded).expect("json_ld_of writes JSON");
+        let items = parsed["itemListElement"].as_array().map(Vec::len);
+        assert_eq!(items, Some(crumbs_of(&crumbs)), "{encoded}");
         assert!(!encoded.contains('<'), "{encoded}");
     }
 });
+
+/// How many items PHP's `foreach` visits.
+fn crumbs_of(crumbs: &Value) -> usize {
+    match crumbs {
+        Value::Array(crumbs) => crumbs.len(),
+        Value::Object(crumbs) => crumbs.len(),
+        _ => 0,
+    }
+}

@@ -211,3 +211,70 @@ async fn a_route_outside_the_middleware_group_fails_with_a_hint() {
     assert_matches("route-render", &result);
     let _: Value = result.unwrap();
 }
+
+/// PHP looks up what `setCurrentRoute` gave as it is. The module suffixes that name a handler
+/// apply to a route's handler only.
+#[tokio::test]
+async fn an_override_names_its_trail_exactly() {
+    let case = custom(serde_json::json!({ "id": "override-exact" }));
+    let world = world(
+        &case,
+        Arc::new(|b: &Breadcrumbs, _: Option<&laravel::http::Request>| {
+            b.set_current_route("unregistered::home", &[]);
+            let missing = b.generate(None, &[]).err().map(|error| error.to_string());
+            let exists = b.exists(None);
+            b.set_current_route("home", &[]);
+            let found = b.exists(None);
+            let crumbs = crumbs(b, None, &[])?;
+            Ok(serde_json::json!({ "missing": missing, "exists": exists, "found": found, "crumbs": crumbs }))
+        }),
+        true,
+    );
+    define("home", &world.breadcrumbs);
+    world.app.boot().await.unwrap();
+    let body = get(&world, "/__probe").await.unwrap();
+    let result: Value = serde_json::from_str(body["body"].as_str().unwrap()).unwrap();
+    assert_eq!(
+        result["missing"],
+        serde_json::json!("Breadcrumb not found with name \"unregistered::home\"")
+    );
+    assert_eq!(result["exists"], serde_json::json!(false));
+    assert_eq!(result["found"], serde_json::json!(true));
+    assert!(!result["crumbs"].as_array().unwrap().is_empty());
+}
+
+/// `probe` on its own is for calls that name their trail: it never binds to a handler. The
+/// handler is bound by `pages::probe`, a name that keeps a `::` of its own.
+#[tokio::test]
+async fn a_bare_name_is_never_bound_to_a_route() {
+    for (name, bound) in [("probe", false), ("pages::probe", true)] {
+        let case = custom(serde_json::json!({
+            "id": "bare-name",
+            "app": {"config": {"breadcrumbs.missing-route-bound-breadcrumb-exception": false}}
+        }));
+        let world = world(
+            &case,
+            Arc::new(|b: &Breadcrumbs, _: Option<&laravel::http::Request>| {
+                Ok(serde_json::json!(b.generate(None, &[])?.len()))
+            }),
+            true,
+        );
+        world
+            .breadcrumbs
+            .for_(
+                name,
+                |trail: &mut oxblade_breadcrumbs::Trail, _: &oxblade_breadcrumbs::Params| {
+                    trail.push("Bound");
+                    Ok(())
+                },
+            )
+            .unwrap();
+        world.app.boot().await.unwrap();
+        let body = get(&world, "/__probe").await.unwrap();
+        assert_eq!(
+            body["body"].as_str().unwrap(),
+            if bound { "1" } else { "0" },
+            "{name}"
+        );
+    }
+}

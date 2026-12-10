@@ -6,7 +6,7 @@ use std::sync::Arc;
 
 use oxblade_breadcrumbs::{
     Breadcrumb, Breadcrumbs, BreadcrumbsConfig, Definitions, Error, Generator, MAX_PARENT_DEPTH, Params,
-    Trail, TrailGenerator, json_ld, parameter_names,
+    Trail, TrailGenerator, json_ld, json_ld_of, parameter_names,
 };
 use serde_json::{Map, Value, json};
 
@@ -267,5 +267,69 @@ fn the_defaults_match_php() {
     assert_eq!(
         php["invalid-named-breadcrumb-exception"],
         config.invalid_named_breadcrumb_exception
+    );
+}
+
+/// `data` is public. Whatever becomes of it, the object a view receives keeps `title` and `url`.
+#[test]
+fn a_breadcrumb_keeps_its_title_and_url_when_its_data_changes() {
+    let text = |crumb: &Breadcrumb| serde_json::to_string(&json!(crumb)).unwrap();
+
+    let mut first = crumb(
+        "Page",
+        None,
+        &[
+            ("title", json!("Ignored")),
+            ("url", json!("ignored")),
+            ("icon", json!("x")),
+        ],
+    );
+    assert_eq!(text(&first), r#"{"title":"Page","url":null,"icon":"x"}"#);
+    first.data.clear();
+    assert_eq!(text(&first), r#"{"title":"Page","url":null}"#);
+    first.data.insert("icon".to_owned(), json!("y"));
+    assert_eq!(text(&first), r#"{"title":"Page","url":null,"icon":"y"}"#);
+
+    // `title` and `url` took the place of keys that came after the data.
+    let mut second = crumb(
+        "Page",
+        Some("/page"),
+        &[
+            ("icon", json!("x")),
+            ("title", json!("Ignored")),
+            ("url", json!("ignored")),
+        ],
+    );
+    assert_eq!(text(&second), r#"{"icon":"x","title":"Page","url":"/page"}"#);
+    second.data.clear();
+    assert_eq!(text(&second), r#"{"title":"Page","url":"/page"}"#);
+}
+
+/// The PHP view reads each breadcrumb loosely, and so does the document built from JSON.
+#[test]
+fn json_ld_of_reads_any_json_like_the_php_view() {
+    let full_url = "http://localhost/page?q=1";
+    let document = |crumbs: Value| {
+        serde_json::from_str::<Value>(&json_ld_of(&crumbs, full_url)).unwrap()["itemListElement"].clone()
+    };
+    assert_eq!(document(json!("not a list")), json!([]));
+    assert_eq!(document(Value::Null), json!([]));
+    assert_eq!(
+        document(json!([7, { "url": "0", "title": "T" }, { "url": 5, "image": "a.png" }])),
+        json!([
+            { "@type": "ListItem", "position": 1, "item": { "@id": full_url, "name": null, "image": null } },
+            { "@type": "ListItem", "position": 2, "item": { "@id": full_url, "name": "T", "image": null } },
+            { "@type": "ListItem", "position": 3, "item": { "@id": 5, "name": null, "image": "a.png" } },
+        ])
+    );
+    // PHP-falsy URLs give the request's URL; an empty list as a URL is false as well.
+    assert_eq!(
+        document(json!([{ "url": [] }, { "url": "/" }, { "url": 0 }, { "url": "0.0" }])),
+        json!([
+            { "@type": "ListItem", "position": 1, "item": { "@id": full_url, "name": null, "image": null } },
+            { "@type": "ListItem", "position": 2, "item": { "@id": "/", "name": null, "image": null } },
+            { "@type": "ListItem", "position": 3, "item": { "@id": full_url, "name": null, "image": null } },
+            { "@type": "ListItem", "position": 4, "item": { "@id": "0.0", "name": null, "image": null } },
+        ])
     );
 }

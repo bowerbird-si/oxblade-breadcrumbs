@@ -193,6 +193,40 @@ async fn the_provider_registers_views_the_handle_and_the_override() {
 }
 
 #[tokio::test]
+async fn the_provider_registers_the_defaults() {
+    // The harness of the other provider cases sets the configuration itself, so this
+    // application has the provider and nothing else that would.
+    let root = tempfile::tempdir().unwrap();
+    let app = laravel::Application::configure()
+        .for_testing(root.path())
+        .with_providers(|providers| {
+            providers.add(oxblade_breadcrumbs::BreadcrumbsServiceProvider::new());
+        })
+        .create();
+    app.boot().await.unwrap();
+    let config = app
+        .scope(async || {
+            laravel::config()
+                .get::<oxblade_breadcrumbs::BreadcrumbsConfig>()
+                .cloned()
+        })
+        .await;
+    let config = config.expect("the provider sets the configuration");
+    let php = expected("defaults")["out"].clone();
+    assert_eq!(php["view"], config.view);
+    assert_eq!(php["unnamed-route-exception"], config.unnamed_route_exception);
+    assert_eq!(
+        php["missing-route-bound-breadcrumb-exception"],
+        config.missing_route_bound_breadcrumb_exception
+    );
+    assert_eq!(
+        php["invalid-named-breadcrumb-exception"],
+        config.invalid_named_breadcrumb_exception
+    );
+    assert_eq!(config, oxblade_breadcrumbs::BreadcrumbsConfig::default());
+}
+
+#[tokio::test]
 async fn a_view_chosen_per_call_replaces_the_runtime_config_change() {
     check("config", &["runtime-view", "files-single", "files-multiple"]).await;
 }
@@ -247,19 +281,94 @@ async fn a_template_helper_cannot_recurse_through_views() {
         "app": {"config": {"breadcrumbs.missing-route-bound-breadcrumb-exception": false}}
     }));
     let world = world(&case, Arc::new(|_, _| Ok(Value::Null)), false);
-    world.app.boot().await.unwrap();
     std::fs::write(
         world.views().join("again.blade.html"),
         "[{{ breadcrumbs::view('again') }}]",
     )
     .unwrap();
+    // `chain9` is plain text; every other `chainN` renders `chain(N+1)` through a helper.
+    for depth in 0..9 {
+        std::fs::write(
+            world.views().join(format!("chain{depth}.blade.html")),
+            format!("[{{{{ breadcrumbs::view('chain{}', 'home') }}}}]", depth + 1),
+        )
+        .unwrap();
+    }
+    std::fs::write(world.views().join("chain9.blade.html"), "[9]").unwrap();
+    define("home", &world.breadcrumbs);
+    world.app.boot().await.unwrap();
     let breadcrumbs = world.breadcrumbs.clone();
-    let error = world
+    let (rejections, eight, nine, plain) = world
         .app
-        .scope(async move || breadcrumbs.view("again", None, &[])?.render())
+        .scope(async move || {
+            let render = |name: &str| {
+                breadcrumbs
+                    .view(name, Some("home"), &[])
+                    .and_then(|view| view.render().map_err(Error::from))
+            };
+            let mut rejections = Vec::new();
+            for _ in 0..8 {
+                rejections.push(render("again").err());
+            }
+            let text = |result: Result<laravel::view::Html, Error>| result.map(|html| html.into_string());
+            (
+                rejections,
+                text(render("chain1")),
+                text(render("chain0")),
+                text(render("breadcrumbs::bootstrap5")),
+            )
+        })
+        .await;
+    let limit = "more than 8 levels deep";
+    assert!(
+        rejections.iter().all(|error| error
+            .as_ref()
+            .is_some_and(|error| error.to_string().contains(limit))),
+        "{rejections:?}"
+    );
+    // A rejected render costs nothing: eight levels still fit, and the ninth still fails.
+    assert_eq!(eight.unwrap(), "[[[[[[[[[9]]]]]]]]]");
+    let error = nine.unwrap_err();
+    assert!(error.to_string().contains(limit), "{error:?}");
+    let plain = plain.unwrap();
+    assert!(plain.contains("Home"), "{plain}");
+}
+
+#[tokio::test]
+async fn the_json_ld_helper_reads_a_loose_trail_like_the_php_view() {
+    // PHP's view reads `$breadcrumb->title` and `->image` with `??`, takes `Request::fullUrl()`
+    // for a URL PHP finds false, and `foreach` gives nothing for what is not a list. The helper
+    // reads a trail the same way instead of failing the page.
+    let world = world(
+        &custom(json!({ "id": "loose" })),
+        Arc::new(|_, _| Ok(Value::Null)),
+        false,
+    );
+    std::fs::write(
+        world.views().join("loose.blade.html"),
+        "[{{ breadcrumbs::json_ld(nothing) }}][{{ breadcrumbs::json_ld(items) }}]\n",
+    )
+    .unwrap();
+    world.app.boot().await.unwrap();
+    let html = world
+        .app
+        .scope(async || {
+            let items = json!([
+                { "title": "Home", "url": "/" },
+                7,
+                { "url": "0", "image": "a.png" },
+                { "url": 5 },
+            ]);
+            laravel::view::view("loose", json!({ "nothing": "text", "items": items })).render()
+        })
         .await
-        .unwrap_err();
-    assert!(error.to_string().contains("more than 8 levels deep"), "{error}");
+        .unwrap();
+    let head = r#"{"@context":"https:\/\/schema.org","@type":"BreadcrumbList","itemListElement":"#;
+    let items = r#"[{"@type":"ListItem","position":1,"item":{"@id":"\/","name":"Home","image":null}},{"@type":"ListItem","position":2,"item":{"@id":"http:\/\/localhost","name":null,"image":null}},{"@type":"ListItem","position":3,"item":{"@id":"http:\/\/localhost","name":null,"image":"a.png"}},{"@type":"ListItem","position":4,"item":{"@id":5,"name":null,"image":null}}]"#;
+    assert_eq!(
+        html.as_str(),
+        format!("[{head}[]{close}][{head}{items}{close}]\n", close = "}")
+    );
 }
 
 // --- Every fixture ------------------------------------------------------------------------------------------------

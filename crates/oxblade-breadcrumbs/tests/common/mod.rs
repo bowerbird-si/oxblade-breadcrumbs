@@ -1132,27 +1132,46 @@ pub fn scope_script(case: &Case) -> Script {
                     Ok(Value::String("registered twice".to_owned()))
                 }
                 Some("render") => rendered(b.render(Some(text("name").unwrap_or("home")), &[])?),
-                Some("base") => Ok(json!({
-                    "duplicate": true,
-                    "invalid": true,
-                    "unnamed-route": true,
-                    "view-not-set": true,
-                    "invalid-message": Error::InvalidBreadcrumb {
-                        name: "x".to_owned(),
-                        route_bound: false,
-                    }
-                    .to_string(),
-                    "route-bound-flag": true,
-                })),
+                Some("base") => {
+                    // PHP's four exceptions share `BaseException`; here they are variants of one
+                    // enum. The message and the flag come from errors that calls produced.
+                    let named = b.generate(Some("x"), &[]);
+                    let bound = b.generate(None, &[]);
+                    let flag = |result: &std::result::Result<Vec<Breadcrumb>, Error>| match result {
+                        Err(Error::InvalidBreadcrumb { route_bound, .. }) => json!(route_bound),
+                        other => panic!("expected InvalidBreadcrumb, got {other:?}"),
+                    };
+                    let message = match &named {
+                        Err(error) => error.to_string(),
+                        Ok(crumbs) => panic!("expected InvalidBreadcrumb, got {crumbs:?}"),
+                    };
+                    let class = |error: &Error| describe(error).0;
+                    Ok(json!({
+                        "duplicate": class(&Error::DuplicateBreadcrumb { name: "x".to_owned() })
+                            == "DuplicateBreadcrumbException",
+                        "invalid": class(&Error::InvalidBreadcrumb { name: "x".to_owned(), route_bound: false })
+                            == "InvalidBreadcrumbException",
+                        "unnamed-route": class(&Error::UnnamedRoute {
+                            method: "GET".to_owned(),
+                            uri: "/x".to_owned(),
+                        }) == "UnnamedRouteException",
+                        "view-not-set": class(&Error::ViewNotSet) == "ViewNotSetException",
+                        "invalid-message": message,
+                        "route-bound-flag": flag(&named) == json!(false) && flag(&bound) == json!(true),
+                    }))
+                }
                 other => panic!("unknown probe {other:?}"),
             },
             "config" => match text("probe") {
-                Some("defaults") => Ok(json!({
-                    "view": BreadcrumbsConfig::current().view,
-                    "unnamed-route-exception": true,
-                    "missing-route-bound-breadcrumb-exception": true,
-                    "invalid-named-breadcrumb-exception": true,
-                })),
+                Some("defaults") => {
+                    let config = BreadcrumbsConfig::current();
+                    Ok(json!({
+                        "view": config.view,
+                        "unnamed-route-exception": config.unnamed_route_exception,
+                        "missing-route-bound-breadcrumb-exception": config.missing_route_bound_breadcrumb_exception,
+                        "invalid-named-breadcrumb-exception": config.invalid_named_breadcrumb_exception,
+                    }))
+                }
                 Some("render") | Some("generate") | Some("exists") => match text("probe") {
                     Some("exists") => Ok(json!(b.exists(text("name")))),
                     Some("generate") => crumbs(b, None, &[]),
