@@ -18,8 +18,8 @@ authors.workspace = true
 laravel-rust = { version = "0.2", default-features = false }
 axum = "0.8"
 http = "1"
-oxblade = "0.3"
-oxblade-laravel = "0.3"
+oxblade = "0.5"
+oxblade-laravel = "0.5"
 serde = { version = "1", features = ["derive"] }
 serde_json = { version = "1", features = ["preserve_order"] }
 
