@@ -1,14 +1,14 @@
 tagline = "Breadcrumb trails for Laravel for Rust, rendered with oxblade."
-lead = "Port of diglactic/laravel-breadcrumbs 10.1.0. Define each page's trail once, with parents and parameters, and render it with one of eight bundled views whose HTML matches PHP's byte for byte, with a view of your own, or as JSON-LD for search engines. 204 fixtures that PHP generated compare the two."
+lead = "Port of diglactic/laravel-breadcrumbs 10.1.0. Define each page's trail once, with parents and parameters, and render it with one of eight bundled views, with a view of your own, or as JSON-LD for search engines. The seven HTML views match PHP's byte for byte; 204 fixtures that PHP generated compare the port with the original."
 install = "cargo add oxblade-breadcrumbs --git https://github.com/bowerbird-si/oxblade-breadcrumbs"
 
 [[feature]]
 title = "The same trail as PHP"
-text = "40 of the PHP package's 58 abilities behave as PHP does, each checked against a fixture that PHP 8.4 generated. The other 18 are documented differences."
+text = "40 of the PHP package's 59 abilities behave as PHP does, each checked against a fixture that PHP 8.4 generated. The other 19 are documented differences."
 
 [[feature]]
 title = "Eight bundled views"
-text = "`bootstrap4`, `bootstrap5`, `bulma`, `foundation6`, `materialize`, `tailwind`, `uikit` and `json-ld`, whose output matches PHP's byte for byte."
+text = "`bootstrap4`, `bootstrap5`, `bulma`, `foundation6`, `materialize`, `tailwind`, `uikit` and `json-ld`: the seven HTML views match PHP's byte for byte, and JSON-LD escapes `<` and `>`."
 
 [[feature]]
 title = "Definitions with parents and parameters"

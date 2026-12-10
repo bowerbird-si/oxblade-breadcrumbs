@@ -43,7 +43,7 @@ with `Inject<Breadcrumbs>`. A clone shares the definitions, the hooks and the ge
 | `view(view, name, params)` | `Breadcrumbs::view` | Makes a view of the trail with the view named. |
 | `render(name, params)` | `Breadcrumbs::render` | Makes a view of the trail with the configured view. |
 | `current()` | `Breadcrumbs::current` | The last breadcrumb whose `current` data is not `false`. |
-| `set_current_route(name, params)` | `Breadcrumbs::setCurrentRoute` | Makes calls without a name use this name and these parameters, for the rest of the request. |
+| `set_current_route(name, params)` | `Breadcrumbs::setCurrentRoute` | Makes calls without a name use this name and these parameters, for the rest of the web request. The name is looked up as it is given; outside a web request, the call does nothing. |
 | `clear_current_route()` | `Breadcrumbs::clearCurrentRoute` | Ends the override. |
 
 `name` is `Option<&str>`: `None` takes the name and the parameters from the current route and ignores
@@ -90,6 +90,9 @@ The first argument is the trail's name, or `null` for the current route; the res
 two that render a view return trusted HTML, which `{{ }}` prints as it is. A helper that fails stops the
 template with the [error's](#errors) message.
 
+`breadcrumbs::view` renders any view the application can resolve and returns what it prints as trusted
+HTML. Keep the view names a template passes fixed; see [Security](security.md).
+
 ## Errors
 
 Every call returns `oxblade_breadcrumbs::Result`. The first four variants are the PHP package's exceptions
@@ -128,10 +131,11 @@ Nothing limits how many breadcrumbs one definition pushes, as in PHP.
 | --- | --- |
 | `BreadcrumbsServiceProvider::new()` | Registers a provider with an empty registry and the default generator. |
 | `BreadcrumbsServiceProvider::with_breadcrumbs(registry)` | Registers one built with `Breadcrumbs::new` or `Breadcrumbs::with_generator`. |
-| `share_current_route` | The middleware that stores the matched route. The provider appends it to the `web` group; add it to a group of your own. |
-| `capture_current_route(&request)` | The same, from a handler that takes `Request`. |
+| `share_current_route` | The middleware that keeps the matched route: its handler's path, its parameters when a definition is bound to that handler, and the method and the URI pattern of a route without a handler. The provider appends it to the `web` group; add it to a group of your own. |
+| `capture_current_route(&request)` | The capture by hand, from a handler that takes `Request`: it keeps the route with its parameters and the request's full URL. |
 | `parameter_names(domain, uri)` | The parameter names of a route pattern, in the order a request fills them. |
 | `json_ld(breadcrumbs, full_url)` | The JSON-LD document of a trail, without a view. |
+| `json_ld_of(breadcrumbs, full_url)` | The same for a trail held as JSON, as the `breadcrumbs::json_ld` helper builds it. |
 
 The provider also registers the handle in the container, the `breadcrumbs::` views, the template helpers and
 the configuration defaults.
@@ -142,7 +146,8 @@ the configuration defaults.
 | --- | --- |
 | The eight bundled views | `crates/oxblade-breadcrumbs/resources/views/`, as `breadcrumbs::<name>` |
 | A view that replaces a bundled one | `resources/views/vendor/breadcrumbs/<name>.blade.html` in the application |
-| The current route | A hidden value of the request's context, written by `share_current_route` and read only during a web request |
+| The current route | A hidden value of the request's context, written by `share_current_route` and read only during a web request. Queued jobs carry it in their payloads. |
+| The request's URL | With the request's handling only: not stored, and in no job payload. |
 
 ## Next
 

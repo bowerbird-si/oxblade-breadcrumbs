@@ -13,9 +13,10 @@ With the middleware below in place, a layout needs one line and every page gets 
 ## Name a definition after its handler
 
 Laravel for Rust has no separate route names: a route is identified by the path of its handler function. A
-definition matches the current route when its name is that path, or a module suffix of it after a `::`. The
-handler `show` of a module `photos` has a path such as `app::http::handlers::photos::show`, so either of these
-names finds it, and the longer one wins when both are registered:
+definition matches the current route when its name is that path, or a module suffix of it after a `::` that
+keeps a `::` of its own. The handler `show` of a module `photos` has a path such as
+`app::http::handlers::photos::show`, so either of these names finds it, and the longer one wins when both are
+registered:
 
 ```rust
 use oxblade_breadcrumbs::{Breadcrumbs, Error, Params, Trail};
@@ -29,8 +30,9 @@ fn define(breadcrumbs: &Breadcrumbs) -> Result<(), Error> {
 }
 ```
 
-A name without `::`, such as `photos`, is never bound to a route: adding it cannot change the trail of another
-page. Use such names for calls that name the trail explicitly.
+A name without `::` of its own, such as `show`, is never bound to a route, not even when it is the last part
+of a handler's path: adding it cannot change the trail of another page. Use such names for calls that name the
+trail explicitly.
 
 A handler that serves two routes gets one trail, and a fallback route is named by its handler too. PHP gives each
 route its own name; see [Migrating from PHP](migrating-from-php.md#route-names).
@@ -74,6 +76,12 @@ fn routes(route: &mut laravel::routing::Router) {
 
 `photos::show` is the handler of the photo page, and its definition carries the same name.
 
+The middleware keeps what a route-bound call needs, in the hidden context: the handler's path, the route's
+parameters when a definition is bound to that handler, and the method and the URI pattern of a route without a
+handler. The framework copies hidden values into the payloads of the jobs a request dispatches, so nothing
+else is kept: the request's URL stays with the request. [Security](security.md) has the detail.
+
+
 A handler can also capture its own route, before rendering:
 
 ```rust
@@ -89,6 +97,10 @@ async fn show(breadcrumbs: Inject<Breadcrumbs>, request: Request) -> laravel::Re
 
 `Request` reads the request body, so it must be the last argument of a handler. An injected service such
 as `Inject<Breadcrumbs>` comes before it.
+
+Capturing by hand keeps everything, the request's full URL included, in the hidden context, so the jobs that
+request dispatches carry it.
+
 
 Without a captured route, a route-bound call on a route that did match fails with `Error::RouteNotCaptured`,
 whose message names the handler and the middleware. Place `share_current_route` before any middleware that
@@ -132,8 +144,9 @@ async fn load(request: &Request) -> laravel::Result<Photo> {
 | Matched a route without a handler, such as a redirect | fails with `Error::UnnamedRoute` | renders nothing |
 | Has a route, but no definition matches it | fails with `Error::InvalidBreadcrumb` | renders nothing |
 
-"Renders nothing" gives an empty trail, so the bundled views print an empty string. The switches are
-`unnamed_route_exception` and `missing_route_bound_breadcrumb_exception` in [Reference](reference.md).
+"Renders nothing" gives an empty trail, so the bundled views print an empty string; the JSON-LD view prints an
+empty list. The switches are `unnamed_route_exception` and `missing_route_bound_breadcrumb_exception` in
+[Reference](reference.md).
 
 ## Override the route
 
@@ -150,8 +163,9 @@ fn preview(breadcrumbs: &Breadcrumbs, id: &str) {
 }
 ```
 
-The override lasts for the web request it was set in. PHP keeps it until it is cleared, also across requests of
-the same process.
+The name is looked up as it is given: no module suffix applies to it. The override lasts for the web request it
+was set in, and does nothing in a command, a job or a test: pass the name to the call there. PHP keeps it until
+it is cleared, also across requests of the same process.
 
 ## Next
 

@@ -7,7 +7,8 @@ Community package, not affiliated with Laravel.
 
 This is a port of [diglactic/laravel-breadcrumbs](https://github.com/diglactic/laravel-breadcrumbs) 10.1: you define
 a trail as code, each page after its parents', and render it with a bundled view or one of your own. Eight views
-come with the package, Bootstrap 5 by default, and their HTML matches PHP's byte for byte.
+come with the package, Bootstrap 5 by default: the seven HTML views match PHP's byte for byte, and the eighth is
+JSON-LD, which escapes `<` and `>`.
 
 | If you want to… | Read |
 | --- | --- |
@@ -22,4 +23,4 @@ come with the package, Bootstrap 5 by default, and their HTML matches PHP's byte
 | Know what the package trusts and what it leaves to you | [Security](security.md) |
 
 The [README](https://github.com/bowerbird-si/oxblade-breadcrumbs#readme) shows the parity table: 40 of the PHP
-package's 58 abilities behave as PHP does, each checked against fixtures PHP generated, and 18 differ on purpose.
+package's 59 abilities behave as PHP does, each checked against fixtures PHP generated, and 19 differ on purpose.

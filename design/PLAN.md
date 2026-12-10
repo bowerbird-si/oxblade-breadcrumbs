@@ -66,8 +66,9 @@ Probed in this crate before this plan.
   providers (`boot`, `Inject<T>`), never with a synchronous template callback.
 - Each `Engine::render` call gets a fresh render budget, so a helper that renders a view re-enters the engine
   without inheriting the outer limits. A directive that forwards its request through
-  `render_view_with_request` recurses until the stack overflows in a debug build (probed), before `Limits::depth`
-  (64) stops it, so the package bounds nesting itself.
+  `render_view_with_request` recurses until the stack overflows in a debug build, before `Limits::depth`
+  (64) stops it (probed on 0.3.2, and again on 0.5.2: a limit of 16 ends with the depth error, 24 overflows
+  the 8 MiB of a test thread). That is bowerbird-si/oxblade#179; the package bounds nesting itself at 8.
 - oxblade: helpers are synchronous (`Fn(&[Value]) -> Result<Value>`); a function name in a template is looked up
   as a helper after its parts are joined with `::`. Lists have `is_empty()`, `loop.last` exists, `php::boolval`
   gives PHP truthiness, and `{{ }}` prints a trusted `Value::html(..)` as is. `oxblade::encode::json` is PHP's

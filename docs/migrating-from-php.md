@@ -1,11 +1,11 @@
 # Migrating from PHP
 
 Each call, configuration key and exception of diglactic/laravel-breadcrumbs, mapped to this crate, with
-the 18 abilities that differ on purpose and the traps to watch.
+the 19 abilities that differ on purpose and the traps to watch.
 
 The crate follows [diglactic/laravel-breadcrumbs](https://github.com/diglactic/laravel-breadcrumbs)
-10.1.0. The trail it builds is the same: 40 of the PHP package's 58 abilities behave as PHP does, each
-proven against a fixture that PHP generated. The other 18 need a change in the application.
+10.1.0. The trail it builds is the same: 40 of the PHP package's 59 abilities behave as PHP does, each
+proven against a fixture that PHP generated. The other 19 need a change in the application.
 
 ## Before and after
 
@@ -191,14 +191,14 @@ with a test that shows the port's behaviour.
 ### Route names
 
 PHP names a route with `->name('posts.show')` and finds the trail by that name. Laravel for Rust has no
-route names, so a definition matches a route by its handler's path, or by a module suffix of that path:
-`posts::show` finds the handler `show` of a module `posts`. [Route-bound breadcrumbs](route-bound.md) has
-the rule.
+route names, so a definition matches a route by its handler's path, or by a module suffix of that path that
+keeps a `::` of its own: `posts::show` finds the handler `show` of a module `posts`, while `show` alone is
+for calls that name the trail. [Route-bound breadcrumbs](route-bound.md) has the rule.
 
-What changes: one handler behind two routes gets one trail, a fallback route is named like any other, and a
-missing definition is reported with the handler's path. When one handler serves pages that need different
-trails, pass the name: `breadcrumbs.render(Some("posts.show"), ..)` in the handler, or
-`set_current_route` in a middleware.
+What changes: one handler behind two routes gets one trail, a fallback route is named like any other, a
+route without a handler has no name, and a missing definition is reported with the handler's path. When one
+handler serves pages that need different trails, pass the name: `breadcrumbs.render(Some("posts.show"), ..)`
+in the handler, or `set_current_route` in a middleware.
 
 ### Models are not on the route
 
@@ -209,9 +209,11 @@ does that, and [Route-bound breadcrumbs](route-bound.md#pass-a-parameter) shows 
 
 ### `setCurrentRoute` lasts for the request
 
-PHP keeps the override until `clearCurrentRoute()` runs, across the requests of one process. Here it lasts
-for the web request it was set in, so one request cannot change the trail of another. Set it again where
-each request needs it: a handler or a middleware.
+PHP keeps the override until `clearCurrentRoute()` runs, across the requests of one process, and a test can
+set it before `render()`. Here it lasts for the web request it was set in, so one request cannot change the
+trail of another, and it does nothing in a command, a job or a test: there, pass the name to the call. Set it
+again where each request needs it: a handler or a middleware. The name is looked up as it is given, as PHP
+looks it up.
 
 ### JSON-LD escapes `<` and `>`
 
@@ -219,16 +221,24 @@ The `breadcrumbs::json-ld` view writes `<` and `>` as `\u003C` and `\u003E`. PHP
 so a title with a comment opener changes how the browser parses the rest of the page. Nothing to change:
 the document means the same to a search engine.
 
-### A cycle in `parent` stops with an error
+### The request's URL does not reach every view
 
-Parents may nest 32 levels deep; deeper, `Error::RecursionLimit` names the definition. PHP recurses until
-it runs out of memory. A real trail is never that deep.
+PHP's `Request::fullUrl()` names the request wherever a view renders. Here the request's URL reaches JSON-LD
+while a request is handled inside the `web` group, an error page included, and on a route captured with
+`capture_current_route`. It is kept out of the hidden context, which the framework copies into queued jobs.
+On a 404 page, in a command, in a test or in a task the application spawns on its own, a breadcrumb without a
+URL names the application's origin. Give such a breadcrumb a URL, or capture the route by hand.
+
+### A long chain of `parent` stops with an error
+
+Parents may nest 32 levels deep, a cycle or not; deeper, `Error::RecursionLimit` names the definition. PHP
+recurses until it runs out of memory on a cycle. A real trail is never that deep.
 
 ### No macros
 
 The `Manager` of PHP is macroable: `macro`, `mixin`, `hasMacro` and `flushMacros` add methods to it at
-runtime. Rust has no dynamic method dispatch, so write a function that takes the registry. This one stands
-for the `Breadcrumbs::resource($name, $title)` example of the PHP package's README:
+runtime. Rust cannot add methods to a type at runtime, so write a function that takes the registry. This
+one stands for the `Breadcrumbs::resource($name, $title)` example of the PHP package's README:
 
 ```rust
 use oxblade_breadcrumbs::{Breadcrumbs, Params, Result, Trail};
@@ -305,3 +315,8 @@ error page; Laravel for Rust has no Ignition, so the errors carry none.
 - **An empty trail prints nothing** in the bundled views. The JSON-LD view prints an empty list.
 - **A 404 page takes the name `errors.404`.** Register a definition with that name, and call
   `breadcrumbs::render()` from the error page's view.
+- **Queued jobs carry a little of the request.** The framework copies hidden context values into the
+  payloads of the jobs a request dispatches, and the package keeps the matched route there. That is the
+  handler's path, and the route's parameters when a definition is bound to it. The request's URL is kept
+  out of it. [Security](security.md) says what to mind, and `capture_current_route` is the one call that
+  keeps the URL too.

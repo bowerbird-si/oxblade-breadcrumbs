@@ -144,6 +144,8 @@ core = false
 tests = [
     "crates/oxblade-breadcrumbs/tests/conformance.rs::set_current_route_overrides_the_route_for_the_request",
     "crates/oxblade-breadcrumbs/tests/route_bound.rs::hooks_the_current_breadcrumb_and_the_override",
+    "crates/oxblade-breadcrumbs/tests/route_bound.rs::an_override_names_its_trail_exactly",
+    "crates/oxblade-breadcrumbs/tests/capture.rs::an_override_is_set_in_a_web_request_only",
     "conformance/cases/generate.json#set-current-route",
     "conformance/cases/route.json#route-override-params",
 ]
@@ -164,15 +166,18 @@ tests = [
 id = "manager.macros"
 upstream = "Macroable: Breadcrumbs::macro(), mixin(), hasMacro(), flushMacros()"
 status = "diverged"
-reason = "Rust has no dynamic method dispatch, so the registry cannot grow methods at runtime. Write a function that takes the registry instead."
+reason = "Rust cannot add methods to a type at runtime, so the registry cannot grow macros. Write a function that takes the registry instead."
 tests = ["crates/oxblade-breadcrumbs/tests/docs_examples.rs::a_missing_trail_falls_back_and_a_function_replaces_the_macro"]
 
 [[ability]]
 id = "manager.set-current-route-lifetime"
 upstream = "Breadcrumbs::setCurrentRoute() keeps the override until clearCurrentRoute() runs"
 status = "diverged"
-reason = "The override lasts for the web request it was set in, and is read in a web request only. The registry is shared by every request, and the framework copies stored request values into queued jobs."
-tests = ["crates/oxblade-breadcrumbs/tests/route_bound.rs::hooks_the_current_breadcrumb_and_the_override"]
+reason = "The override lasts for the web request it was set in, and does nothing elsewhere. The registry is shared by every request, and the framework copies stored request values into queued jobs."
+tests = [
+    "crates/oxblade-breadcrumbs/tests/route_bound.rs::hooks_the_current_breadcrumb_and_the_override",
+    "crates/oxblade-breadcrumbs/tests/capture.rs::an_override_is_set_in_a_web_request_only",
+]
 
 # --- Generator ---------------------------------------------------------------------------------------------------
 
@@ -217,6 +222,7 @@ status = "covered"
 core = true
 tests = [
     "crates/oxblade-breadcrumbs/tests/core.rs::push_adds_a_breadcrumb_with_its_data_before_title_and_url",
+    "crates/oxblade-breadcrumbs/tests/core.rs::a_breadcrumb_keeps_its_title_and_url_when_its_data_changes",
     "crates/oxblade-breadcrumbs/tests/conformance.rs::generate_named_trails_match_php",
     "conformance/cases/generate.json#data-title-url-overwritten",
     "conformance/cases/generate.json#data-numeric-keys-kept",
@@ -237,7 +243,7 @@ tests = [
 id = "generator.recursion"
 upstream = "A cycle in parent() recurses until PHP runs out of memory"
 status = "diverged"
-reason = "A parent chain deeper than 32 stops with an error. PHP exhausts its memory; Rust would overflow the process stack."
+reason = "A parent chain deeper than 32 stops with an error, a cycle or not. PHP exhausts its memory on a cycle; Rust would overflow the process stack."
 tests = [
     "crates/oxblade-breadcrumbs/tests/conformance.rs::a_deep_parent_chain_stops_at_the_depth_limit",
     "conformance/cases/generate.json#deep-chain-40",
@@ -418,6 +424,7 @@ status = "covered"
 core = true
 tests = [
     "crates/oxblade-breadcrumbs/tests/core.rs::the_defaults_match_php",
+    "crates/oxblade-breadcrumbs/tests/conformance.rs::the_provider_registers_the_defaults",
     "crates/oxblade-breadcrumbs/tests/conformance.rs::the_provider_registers_views_the_handle_and_the_override",
     "conformance/cases/provider.json#other-package",
 ]
@@ -559,9 +566,18 @@ core = true
 tests = [
     "crates/oxblade-breadcrumbs/tests/conformance.rs::json_ld_matches_php",
     "crates/oxblade-breadcrumbs/tests/route_bound.rs::a_route_bound_call_renders_the_current_route",
+    "crates/oxblade-breadcrumbs/tests/conformance.rs::the_json_ld_helper_reads_a_loose_trail_like_the_php_view",
+    "crates/oxblade-breadcrumbs/tests/capture.rs::the_requests_url_reaches_json_ld_without_being_stored",
     "conformance/cases/render.json#json-ld-image-nested",
     "conformance/cases/route.json#route-json-ld-full-url",
 ]
+
+[[ability]]
+id = "view.json-ld.full-url-outside-a-request"
+upstream = "Request::fullUrl() also on a 404 page, in a console command and anywhere else a view renders"
+status = "diverged"
+reason = "The request's URL reaches JSON-LD while a request is handled inside the `web` group, an error page included, and on a route captured by hand. It is kept out of the hidden context, which queued jobs carry. Elsewhere, on a 404 page, in a command, in a test or in a task of the application's own, a breadcrumb without a URL names the application's origin."
+tests = ["crates/oxblade-breadcrumbs/tests/capture.rs::the_requests_url_reaches_an_error_page_but_not_a_404_page"]
 
 [[ability]]
 id = "view.materialize"
@@ -637,6 +653,7 @@ status = "covered"
 core = true
 tests = [
     "crates/oxblade-breadcrumbs/tests/route_bound.rs::a_request_that_matched_no_route_renders_the_404_trail",
+    "crates/oxblade-breadcrumbs/tests/cookbook.rs::a_404_page_shows_its_trail",
     "crates/oxblade-breadcrumbs/tests/conformance.rs::exists_matches_php",
     "conformance/cases/route.json#route-404-page",
     "conformance/cases/generate.json#exists-null-finds-404",
@@ -656,9 +673,10 @@ tests = [
 id = "route-bound.identity"
 upstream = "A route's name is independent of its action"
 status = "diverged"
-reason = "Laravel for Rust routes have no names: a definition matches a route by its handler's path, or by a module suffix of it. One handler behind two routes gets one trail, a fallback counts as named, and a missing definition is reported with the handler's path."
+reason = "Laravel for Rust routes have no names: a definition matches a route by its handler's path, or by a module suffix of it that keeps a `::` of its own. One handler behind two routes gets one trail, a fallback counts as named, a route without a handler has no name, and a missing definition is reported with the handler's path."
 tests = [
     "crates/oxblade-breadcrumbs/tests/route_bound.rs::a_fallback_and_a_shared_handler_are_named_by_the_handler",
+    "crates/oxblade-breadcrumbs/tests/route_bound.rs::a_bare_name_is_never_bound_to_a_route",
     "crates/oxblade-breadcrumbs/tests/conformance.rs::a_missing_definition_is_reported_with_the_handlers_path",
     "crates/oxblade-breadcrumbs/tests/conformance.rs::a_view_route_has_no_name_here",
     "conformance/cases/route.json#route-missing-exception",
@@ -675,6 +693,8 @@ core = true
 tests = [
     "crates/oxblade-breadcrumbs/tests/conformance.rs::blade_views_print_the_trail_unescaped",
     "crates/oxblade-breadcrumbs/tests/conformance.rs::a_template_helper_cannot_recurse_through_views",
+    "crates/oxblade-breadcrumbs/tests/docs_examples.rs::the_view_snippets_render",
+    "crates/oxblade-breadcrumbs/tests/cookbook.rs::a_paginated_list_adds_a_page_that_is_not_the_current_one",
     "conformance/cases/generate.json#page-in-blade",
     "conformance/cases/generate.json#loop-over-generate",
 ]

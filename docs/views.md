@@ -1,7 +1,7 @@
 # Views
 
-A view turns a trail into HTML. Eight views ship with the package and match PHP's output byte for byte, and you can
-render the same trail with a view of your own or add JSON-LD structured data for search engines.
+A view turns a trail into HTML. Eight views ship with the package, seven with PHP's exact output and one for
+JSON-LD, which escapes `<` and `>`. You can also render a trail with a view of your own.
 
 Every bundled view lives in the `breadcrumbs::` namespace and receives the trail as `breadcrumbs`, a list of
 objects with `title`, `url` and any custom data.
@@ -123,10 +123,17 @@ fn define(breadcrumbs: &Breadcrumbs) -> Result<(), Error> {
 ```
 
 A view of your own can add the same block with `breadcrumbs::json_ld(breadcrumbs)`. Without a template,
-`json_ld(&trail, full_url)` builds the document as a string.
+`json_ld(&trail, full_url)` builds the document as a string, and `json_ld_of` does the same for a trail a
+template holds, as JSON.
+
+The request's full URL is PHP's `Request::fullUrl()`, query string included. It reaches every view that
+renders while a request is handled inside the `web` group, an error page included, and a route captured
+with `capture_current_route`. Elsewhere, on a 404 page, in a test or a command, or in a task the application
+spawns on its own, a breadcrumb without a URL names the application's origin.
 
 The JSON is what PHP's `json_encode` writes, with one difference: `<` and `>` are written as `\u003C` and `\u003E`,
-so a title cannot change how the browser parses the rest of the page.
+so a title cannot change how the browser parses the rest of the page. When the document cannot be encoded, the
+element is left empty, as PHP leaves it.
 
 ## Next
 
