@@ -151,8 +151,9 @@ the page. A search engine reads both the same way.
 
 The request's URL did not reach the view. It reaches every view that renders while a request is handled
 inside the `web` group, an error page included. It does not reach a 404 page, where no route ran the
-middleware, a test, a command, or a task the application spawns on its own: there a breadcrumb without a
-URL gets the application's origin, and PHP would name the request.
+middleware, a test, a command, or a task that runs under the application's context and no request: there
+a breadcrumb without a URL gets the application's origin, and PHP would name the request. In code with no
+application context at all, `laravel::url::to` panics instead: run such code under `Application::scope`.
 
 Give the breadcrumb a URL, or capture the route by hand with `capture_current_route(&request)`, which keeps
 the URL for the request.

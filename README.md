@@ -6,7 +6,7 @@
 
 Rust port of [`diglactic/laravel-breadcrumbs`](https://github.com/diglactic/laravel-breadcrumbs): breadcrumb trails for Laravel for Rust, with the bundled templates rendered by oxblade.
 
-You define a trail for each page, each page after its parents', and render it with one of the eight bundled views or with a view of your own, from Rust or from a Blade template. The seven HTML views match PHP's byte for byte; the eighth, JSON-LD, escapes `<` and `>`. The PHP package generated 204 fixtures in a pinned image: 188 are this crate's result exactly, 12 differ on purpose and 4 record what PHP binds, loads or publishes.
+You define a trail for each page, each page after its parents', and render it with one of the eight bundled views or with a view of your own, from Rust or from a Blade template. The seven HTML views match PHP's byte for byte; the eighth, JSON-LD, escapes `<` and `>`. The PHP package generated 204 fixtures in a pinned image: 186 are this crate's result exactly, 2 throw the same exception with another message, 12 differ on purpose and 4 record what PHP binds, loads or publishes.
 
 **Status:** in development, not released yet. Community package, not affiliated with Laravel.
 
@@ -169,7 +169,7 @@ copies into the payloads of the jobs a request dispatches. The request's URL sta
 <!-- /kit:compatibility -->
 
 <!-- kit:counts -->
-73 tests · 204 PHP fixtures · 2 fuzz targets (counted by `kit readme`)
+76 tests · 204 PHP fixtures · 2 fuzz targets (counted by `kit readme`)
 <!-- /kit:counts -->
 
 <!-- kit:related -->

@@ -435,10 +435,12 @@ fn mismatch(id: &str, result: &Result<Value, Error>) -> Option<String> {
 }
 
 /// Every other fixture PHP generated is the port's result too: the same output, or the same
-/// exception with the same message.
+/// exception. The message is PHP's as well, except for `ViewNotSet`, whose message is a
+/// documented difference (`exception.view-not-set-message` in `parity.toml`).
 #[tokio::test]
 async fn every_other_fixture_matches_php() {
     let mut compared = 0;
+    let mut by_class_alone = 0;
     let mut mismatches = Vec::new();
     for group in GROUPS {
         for case in cases(group) {
@@ -446,11 +448,16 @@ async fn every_other_fixture_matches_php() {
                 continue;
             }
             let result = run(&case).await;
+            by_class_alone += usize::from(matches!(result, Err(Error::ViewNotSet)));
             mismatches.extend(mismatch(&case.id, &result));
             compared += 1;
         }
     }
-    assert_eq!(compared, 204 - NO_COUNTERPART.len() - DIFFERS.len());
+    // Two of them compare by exception class alone; the rest are PHP's result exactly.
+    assert_eq!(
+        (compared, by_class_alone),
+        (204 - NO_COUNTERPART.len() - DIFFERS.len(), 2)
+    );
     assert!(mismatches.is_empty(), "{}", mismatches.join("\n"));
 }
 

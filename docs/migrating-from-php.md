@@ -226,8 +226,9 @@ the document means the same to a search engine.
 PHP's `Request::fullUrl()` names the request wherever a view renders. Here the request's URL reaches JSON-LD
 while a request is handled inside the `web` group, an error page included, and on a route captured with
 `capture_current_route`. It is kept out of the hidden context, which the framework copies into queued jobs.
-On a 404 page, in a command, in a test or in a task the application spawns on its own, a breadcrumb without a
-URL names the application's origin. Give such a breadcrumb a URL, or capture the route by hand.
+On a 404 page, in a command, in a test or in a task that runs under the application's context and no
+request, a breadcrumb without a URL names the application's origin. Code with no application context
+cannot name it: `laravel::url::to` panics there. Give such a breadcrumb a URL, or capture the route by hand.
 
 ### A long chain of `parent` stops with an error
 

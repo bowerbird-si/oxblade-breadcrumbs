@@ -128,8 +128,10 @@ template holds, as JSON.
 
 The request's full URL is PHP's `Request::fullUrl()`, query string included. It reaches every view that
 renders while a request is handled inside the `web` group, an error page included, and a route captured
-with `capture_current_route`. Elsewhere, on a 404 page, in a test or a command, or in a task the application
-spawns on its own, a breadcrumb without a URL names the application's origin.
+with `capture_current_route`. Elsewhere, on a 404 page, in a test or a command, or in a task that runs
+under the application's context and no request, a breadcrumb without a URL names the application's
+origin. Code with no application context cannot name it: `laravel::url::to`, which builds the origin,
+panics there, as it does for any call of the framework.
 
 The JSON is what PHP's `json_encode` writes, with one difference: `<` and `>` are written as `\u003C` and `\u003E`,
 so a title cannot change how the browser parses the rest of the page. When the document cannot be encoded, the
