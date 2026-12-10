@@ -242,7 +242,7 @@ fn view_helper<'a>(breadcrumbs: &Breadcrumbs, args: &[Value<'a>]) -> oxblade::er
 
 /// Splits a helper's arguments into the optional name and the parameters: a string or `null`
 /// first, as PHP's `?string $name`.
-fn split<'a, 'b>(args: &'a [Value<'b>]) -> oxblade::error::Result<(Option<String>, Vec<Value<'b>>)> {
+fn split<'b>(args: &[Value<'b>]) -> oxblade::error::Result<(Option<String>, Vec<Value<'b>>)> {
     match args.first() {
         None => Ok((None, Vec::new())),
         Some(value) if value.is_null() => Ok((None, args[1..].to_vec())),
