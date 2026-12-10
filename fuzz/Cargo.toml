@@ -1,0 +1,29 @@
+[package]
+name = "oxblade-breadcrumbs-fuzz"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[package.metadata]
+cargo-fuzz = true
+
+[workspace]
+
+[dependencies]
+libfuzzer-sys = "0.4"
+oxblade-breadcrumbs = { path = "../crates/oxblade-breadcrumbs" }
+serde_json = { version = "1", features = ["preserve_order"] }
+
+[[bin]]
+name = "json_ld"
+path = "fuzz_targets/json_ld.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "route_names"
+path = "fuzz_targets/route_names.rs"
+test = false
+doc = false
+bench = false

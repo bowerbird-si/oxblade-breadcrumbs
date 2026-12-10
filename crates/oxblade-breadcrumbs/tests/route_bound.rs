@@ -1,0 +1,176 @@
+#![allow(missing_docs, clippy::unwrap_used, clippy::expect_used)]
+//! The PHP oracle's route-bound cases: requests through the middleware that captures the route.
+
+mod common;
+
+use common::*;
+use laravel::view::view;
+use oxblade_breadcrumbs::{Breadcrumbs, Error, capture_current_route};
+use serde_json::Value;
+use std::sync::Arc;
+
+async fn check(ids: &[&str]) {
+    for id in ids {
+        let result = run(&case("route", id)).await;
+        assert_matches(id, &result);
+    }
+}
+
+#[tokio::test]
+async fn a_route_bound_call_renders_the_current_route() {
+    check(&[
+        "route-render",
+        "route-render-42",
+        "route-generate",
+        "route-view-custom",
+        "route-named-tailwind",
+        "route-json-ld-full-url",
+        "route-json-ld-mixed",
+        "route-json-ld-root-query",
+    ])
+    .await;
+}
+
+#[tokio::test]
+async fn exists_reads_the_current_route() {
+    check(&[
+        "route-exists-yes",
+        "route-exists-no",
+        "route-exists-unnamed",
+        "route-exists-named",
+        "route-exists-named-missing",
+    ])
+    .await;
+}
+
+#[tokio::test]
+async fn a_missing_definition_fails_or_renders_nothing_by_the_switch() {
+    check(&[
+        "route-missing-disabled",
+        "route-missing-parent",
+        "route-missing-parent-disabled",
+        "route-named-invalid-off",
+    ])
+    .await;
+
+    // PHP names the route: `Breadcrumb not found with name "page"`. A route here is its
+    // handler, so the error names that.
+    let result = run(&case("route", "route-missing-exception")).await;
+    let Err(error) = &result else {
+        panic!("{result:?}");
+    };
+    assert!(matches!(error, Error::InvalidBreadcrumb { route_bound: true, .. }));
+    assert_eq!(
+        error.to_string(),
+        format!("Breadcrumb not found with name \"{}::common::pages::page\"", module_path!())
+    );
+}
+
+#[tokio::test]
+async fn a_route_without_a_name_follows_its_switch() {
+    check(&[
+        "route-unnamed",
+        "route-unnamed-home",
+        "route-unnamed-disabled",
+        "route-missing-unnamed-both-off",
+    ])
+    .await;
+}
+
+#[tokio::test]
+async fn the_route_parameters_reach_the_definition() {
+    // `route-bound-explicit` and `route-bound-implicit` get the route's string parameter where
+    // PHP gets the bound model; for these trails the output is the same.
+    check(&[
+        "route-params-two",
+        "route-optional-both",
+        "route-optional-one",
+        "route-optional-none",
+        "route-domain",
+        "route-bound-explicit",
+        "route-bound-implicit",
+    ])
+    .await;
+}
+
+#[tokio::test]
+async fn hooks_the_current_breadcrumb_and_the_override() {
+    check(&[
+        "route-hooks-page-two",
+        "route-hooks-page-one",
+        "route-current-title",
+        "route-current-object",
+        "route-current-null",
+        "route-override-set",
+        "route-override-params",
+        "route-override-clear",
+        "route-override-discard",
+    ])
+    .await;
+}
+
+#[tokio::test]
+async fn a_request_that_matched_no_route_renders_the_404_trail() {
+    let case = case("route", "route-404-page");
+    let world = world(&case, Arc::new(|_, _| Ok(Value::Null)), false);
+    define("errors-404", &world.breadcrumbs);
+    world.app.boot().await.unwrap();
+    let html = world
+        .app
+        .scope(async || view("errors.404", ()).render())
+        .await
+        .unwrap();
+    assert_eq!(
+        html.into_string(),
+        expected("route-404-page")["out"]["body"].as_str().unwrap()
+    );
+}
+
+// --- Deliberate differences -------------------------------------------------------------------------------------
+
+#[tokio::test]
+async fn a_fallback_and_a_shared_handler_are_named_by_the_handler() {
+    for id in [
+        "route-fallback",
+        "route-shared-handler-first",
+        "route-shared-handler-second",
+    ] {
+        let result = run(&case("route", id)).await;
+        assert!(
+            matches!(&result, Err(Error::InvalidBreadcrumb { route_bound: true, .. })),
+            "{id}: {result:?}"
+        );
+    }
+}
+
+#[tokio::test]
+async fn a_route_outside_the_middleware_group_fails_with_a_hint() {
+    let case = case("route", "route-render");
+    let world = world_outside_groups(&case, handler_script(&case));
+    define("page", &world.breadcrumbs);
+    world.app.boot().await.unwrap();
+    let error = get(&world, "/page/1").await.unwrap_err();
+    let Error::RouteNotCaptured { handler } = &error else {
+        panic!("{error:?}");
+    };
+    assert!(handler.ends_with("pages::page"), "{handler}");
+    assert_eq!(
+        error.to_string(),
+        format!("The current route ({handler}) was not captured; add ShareCurrentRoute to its middleware group")
+    );
+
+    drop(world);
+    // Capturing by hand makes the same route work.
+    let world = world_outside_groups(
+        &case,
+        Arc::new(|b: &Breadcrumbs, request: Option<&laravel::http::Request>| {
+            capture_current_route(request.unwrap());
+            rendered(b.render(None, &[])?)
+        }),
+    );
+    define("page", &world.breadcrumbs);
+    world.app.boot().await.unwrap();
+    let result = get(&world, "/page/1").await;
+    assert_matches("route-render", &result);
+    let _: Value = result.unwrap();
+}

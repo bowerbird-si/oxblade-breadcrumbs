@@ -16,6 +16,7 @@ php = "8.4"
 
 [environment.packages]
 "diglactic/laravel-breadcrumbs" = "v10.1.0"
+"laravel/framework" = "v13.45.0"
 
 [regenerate]
 setup = "install-php-extensions @composer >/dev/null"
@@ -23,19 +24,595 @@ command = "conformance/generate.sh"
 outputs = ["conformance/fixtures"]
 
 [fixtures]
-count = 0
+# The number of case entries across conformance/fixtures/{generate,render,route,exceptions,config,provider}.json.
+count = 204
 source = "self"
 
 [parity]
-level = "partial"
-verified = 2026-12-05
+level = "full"
+verified = 2026-12-06
 
-# One row per upstream ability, all `planned` at first. Mark at least one row core = true.
-# A covered ability names specific tests or cases, for example:
-# tests = ["tests/limit.rs::multibyte_ellipsis", "conformance/cases/str.json#limit-multibyte"]
+# One row per upstream ability. A covered row names the tests that prove it; a diverged row says why
+# the port differs. `conformance/cases/<group>.json#<id>` names the PHP case behind the row.
 # See the php-parity skill.
+
+# --- Manager -----------------------------------------------------------------------------------------------------
+
 [[ability]]
-id = "example"
-upstream = "Replace with the first ability of diglactic/laravel-breadcrumbs"
-status = "planned"
+id = "manager.for"
+upstream = "Breadcrumbs::for(string $name, callable $callback): void"
+status = "covered"
 core = true
+tests = [
+    "crates/oxblade-breadcrumbs/tests/core.rs::for_rejects_a_name_twice",
+    "crates/oxblade-breadcrumbs/tests/conformance.rs::generate_named_trails_match_php",
+    "crates/oxblade-breadcrumbs/tests/route_bound.rs::hooks_the_current_breadcrumb_and_the_override",
+    "conformance/cases/generate.json#basic-post",
+    "conformance/cases/route.json#route-hooks-page-two",
+]
+
+[[ability]]
+id = "manager.before"
+upstream = "Breadcrumbs::before(callable $callback): void"
+status = "covered"
+core = true
+tests = [
+    "crates/oxblade-breadcrumbs/tests/conformance.rs::generate_named_trails_match_php",
+    "crates/oxblade-breadcrumbs/tests/route_bound.rs::hooks_the_current_breadcrumb_and_the_override",
+    "conformance/cases/generate.json#hooks-around-empty-root",
+    "conformance/cases/route.json#route-hooks-page-two",
+]
+
+[[ability]]
+id = "manager.after"
+upstream = "Breadcrumbs::after(callable $callback): void"
+status = "covered"
+core = true
+tests = [
+    "crates/oxblade-breadcrumbs/tests/conformance.rs::generate_named_trails_match_php",
+    "crates/oxblade-breadcrumbs/tests/route_bound.rs::hooks_the_current_breadcrumb_and_the_override",
+    "conformance/cases/generate.json#hooks-around-empty-root",
+    "conformance/cases/route.json#route-hooks-page-two",
+]
+
+[[ability]]
+id = "manager.exists"
+upstream = "Breadcrumbs::exists(?string $name = null): bool"
+status = "covered"
+core = true
+tests = [
+    "crates/oxblade-breadcrumbs/tests/conformance.rs::exists_matches_php",
+    "crates/oxblade-breadcrumbs/tests/route_bound.rs::exists_reads_the_current_route",
+    "conformance/cases/generate.json#exists-named",
+    "conformance/cases/route.json#route-exists-unnamed",
+]
+
+[[ability]]
+id = "manager.generate"
+upstream = "Breadcrumbs::generate(?string $name = null, ...$params): Collection"
+status = "covered"
+core = true
+tests = [
+    "crates/oxblade-breadcrumbs/tests/conformance.rs::generate_named_trails_match_php",
+    "crates/oxblade-breadcrumbs/tests/route_bound.rs::a_route_bound_call_renders_the_current_route",
+    "conformance/cases/generate.json#basic-post",
+    "conformance/cases/generate.json#set-current-route-params-discarded",
+    "conformance/cases/route.json#route-generate",
+]
+
+[[ability]]
+id = "manager.view"
+upstream = "Breadcrumbs::view(string $view, ?string $name = null, ...$params): View"
+status = "covered"
+core = true
+tests = [
+    "crates/oxblade-breadcrumbs/tests/conformance.rs::the_bundled_views_match_php_byte_for_byte",
+    "crates/oxblade-breadcrumbs/tests/route_bound.rs::a_route_bound_call_renders_the_current_route",
+    "conformance/cases/render.json#bootstrap5-mixed",
+    "conformance/cases/route.json#route-view-custom",
+]
+
+[[ability]]
+id = "manager.render"
+upstream = "Breadcrumbs::render(?string $name = null, ...$params): View"
+status = "covered"
+core = true
+tests = [
+    "crates/oxblade-breadcrumbs/tests/conformance.rs::blade_views_print_the_trail_unescaped",
+    "crates/oxblade-breadcrumbs/tests/route_bound.rs::a_route_bound_call_renders_the_current_route",
+    "conformance/cases/generate.json#render-default-home",
+    "conformance/cases/route.json#route-render",
+]
+
+[[ability]]
+id = "manager.current"
+upstream = "Breadcrumbs::current(): ?object, the last breadcrumb whose `current` data is not false"
+status = "covered"
+core = true
+tests = [
+    "crates/oxblade-breadcrumbs/tests/conformance.rs::current_is_the_last_breadcrumb_not_marked_current_false",
+    "crates/oxblade-breadcrumbs/tests/route_bound.rs::hooks_the_current_breadcrumb_and_the_override",
+    "conformance/cases/generate.json#current-false-flag",
+    "conformance/cases/route.json#route-current-object",
+]
+
+[[ability]]
+id = "manager.set-current-route"
+upstream = "Breadcrumbs::setCurrentRoute(string $name, ...$params): void"
+status = "covered"
+core = false
+tests = [
+    "crates/oxblade-breadcrumbs/tests/conformance.rs::set_current_route_overrides_the_route_for_the_request",
+    "crates/oxblade-breadcrumbs/tests/route_bound.rs::hooks_the_current_breadcrumb_and_the_override",
+    "conformance/cases/generate.json#set-current-route",
+    "conformance/cases/route.json#route-override-params",
+]
+
+[[ability]]
+id = "manager.clear-current-route"
+upstream = "Breadcrumbs::clearCurrentRoute(): void"
+status = "covered"
+core = false
+tests = [
+    "crates/oxblade-breadcrumbs/tests/conformance.rs::set_current_route_overrides_the_route_for_the_request",
+    "crates/oxblade-breadcrumbs/tests/route_bound.rs::hooks_the_current_breadcrumb_and_the_override",
+    "conformance/cases/generate.json#set-current-route-clear",
+    "conformance/cases/route.json#route-override-clear",
+]
+
+[[ability]]
+id = "manager.macros"
+upstream = "Macroable: Breadcrumbs::macro(), mixin(), hasMacro(), flushMacros()"
+status = "diverged"
+reason = "Rust has no dynamic method dispatch, so the registry cannot grow methods at runtime. Write a function that takes the registry instead."
+
+[[ability]]
+id = "manager.set-current-route-lifetime"
+upstream = "Breadcrumbs::setCurrentRoute() keeps the override until clearCurrentRoute() runs"
+status = "diverged"
+reason = "The override lasts for the web request it was set in, and is read in a web request only. The registry is shared by every request, and the framework copies stored request values into queued jobs."
+tests = ["crates/oxblade-breadcrumbs/tests/route_bound.rs::hooks_the_current_breadcrumb_and_the_override"]
+
+# --- Generator ---------------------------------------------------------------------------------------------------
+
+[[ability]]
+id = "generator.generate"
+upstream = "Generator::generate(array $callbacks, array $before, array $after, string $name, array $params): Collection"
+status = "covered"
+core = true
+tests = [
+    "crates/oxblade-breadcrumbs/tests/core.rs::a_trail_keeps_the_definitions_it_started_with",
+    "crates/oxblade-breadcrumbs/tests/conformance.rs::generate_named_trails_match_php",
+    "conformance/cases/generate.json#hooks-around-empty-root",
+]
+
+[[ability]]
+id = "generator.parent"
+upstream = "Generator::parent(string $name, ...$params): self"
+status = "covered"
+core = true
+tests = [
+    "crates/oxblade-breadcrumbs/tests/core.rs::a_parent_without_a_definition_fails",
+    "crates/oxblade-breadcrumbs/tests/conformance.rs::generate_named_trails_match_php",
+    "conformance/cases/generate.json#recursive-call",
+]
+
+[[ability]]
+id = "generator.push"
+upstream = "Generator::push(string $title, ?string $url = null, array $data = []): self"
+status = "covered"
+core = true
+tests = [
+    "crates/oxblade-breadcrumbs/tests/core.rs::push_adds_a_breadcrumb_with_its_data_before_title_and_url",
+    "crates/oxblade-breadcrumbs/tests/conformance.rs::generate_named_trails_match_php",
+    "conformance/cases/generate.json#custom-data",
+    "conformance/cases/generate.json#no-url",
+]
+
+[[ability]]
+id = "generator.breadcrumb-object"
+upstream = "The object push() adds: title, url and the custom data merged"
+status = "covered"
+core = true
+tests = [
+    "crates/oxblade-breadcrumbs/tests/core.rs::push_adds_a_breadcrumb_with_its_data_before_title_and_url",
+    "crates/oxblade-breadcrumbs/tests/conformance.rs::generate_named_trails_match_php",
+    "conformance/cases/generate.json#data-title-url-overwritten",
+    "conformance/cases/generate.json#data-numeric-keys-kept",
+]
+
+[[ability]]
+id = "generator.replace"
+upstream = "Subclassing Generator to change how a trail is generated"
+status = "covered"
+core = false
+tests = ["crates/oxblade-breadcrumbs/tests/core.rs::another_generator_replaces_the_trail"]
+
+[[ability]]
+id = "generator.recursion"
+upstream = "A cycle in parent() recurses until PHP runs out of memory"
+status = "diverged"
+reason = "A parent chain deeper than 32 stops with an error. PHP exhausts its memory; Rust would overflow the process stack."
+tests = ["crates/oxblade-breadcrumbs/tests/conformance.rs::a_deep_parent_chain_stops_at_the_depth_limit"]
+
+# --- Exceptions --------------------------------------------------------------------------------------------------
+
+[[ability]]
+id = "exception.duplicate"
+upstream = "DuplicateBreadcrumbException: Breadcrumb name \"{$name}\" has already been registered"
+status = "covered"
+core = true
+tests = [
+    "crates/oxblade-breadcrumbs/tests/core.rs::for_rejects_a_name_twice",
+    "crates/oxblade-breadcrumbs/tests/conformance.rs::the_exceptions_match_php",
+    "conformance/cases/exceptions.json#duplicate",
+]
+
+[[ability]]
+id = "exception.invalid"
+upstream = "InvalidBreadcrumbException: Breadcrumb not found with name \"{$name}\""
+status = "covered"
+core = true
+tests = [
+    "crates/oxblade-breadcrumbs/tests/conformance.rs::the_exceptions_match_php",
+    "crates/oxblade-breadcrumbs/tests/route_bound.rs::a_missing_definition_fails_or_renders_nothing_by_the_switch",
+    "conformance/cases/exceptions.json#invalid-named",
+    "conformance/cases/route.json#route-missing-disabled",
+]
+
+[[ability]]
+id = "exception.unnamed-route"
+upstream = "UnnamedRouteException: The current route ({method} /{uri}) is not named"
+status = "covered"
+core = true
+tests = [
+    "crates/oxblade-breadcrumbs/tests/route_bound.rs::a_route_without_a_name_follows_its_switch",
+    "conformance/cases/route.json#route-unnamed",
+    "conformance/cases/route.json#route-unnamed-home",
+]
+
+[[ability]]
+id = "exception.view-not-set"
+upstream = "ViewNotSetException when config('breadcrumbs.view') is PHP-falsy"
+status = "covered"
+core = true
+tests = [
+    "crates/oxblade-breadcrumbs/tests/conformance.rs::view_not_set_is_thrown_for_an_empty_or_falsy_view",
+    "conformance/cases/exceptions.json#view-not-set",
+    "conformance/cases/exceptions.json#view-not-set-zero",
+]
+
+[[ability]]
+id = "exception.base"
+upstream = "BaseException, the common parent of the four exceptions"
+status = "covered"
+core = false
+tests = [
+    "crates/oxblade-breadcrumbs/tests/conformance.rs::the_exceptions_match_php",
+    "conformance/cases/exceptions.json#base-and-messages",
+]
+
+[[ability]]
+id = "exception.view-not-set-message"
+upstream = "ViewNotSetException's message names config/breadcrumbs.php"
+status = "diverged"
+reason = "The message says to set the breadcrumbs view instead of naming PHP's configuration file, which does not exist here."
+tests = ["crates/oxblade-breadcrumbs/tests/conformance.rs::view_not_set_is_thrown_for_an_empty_or_falsy_view"]
+
+[[ability]]
+id = "exception.ignition-solutions"
+upstream = "ProvidesSolution::getSolution() on each exception, for Ignition's error page"
+status = "diverged"
+reason = "Laravel for Rust has no Ignition error page to show solutions on."
+
+# --- Config ------------------------------------------------------------------------------------------------------
+
+[[ability]]
+id = "config.view"
+upstream = "config('breadcrumbs.view'), default 'breadcrumbs::bootstrap5'"
+status = "covered"
+core = true
+tests = [
+    "crates/oxblade-breadcrumbs/tests/core.rs::the_defaults_match_php",
+    "crates/oxblade-breadcrumbs/tests/conformance.rs::blade_views_print_the_trail_unescaped",
+    "conformance/cases/config.json#defaults",
+    "conformance/cases/generate.json#render-default-home",
+]
+
+[[ability]]
+id = "config.unnamed-route-exception"
+upstream = "config('breadcrumbs.unnamed-route-exception'), default true"
+status = "covered"
+core = true
+tests = [
+    "crates/oxblade-breadcrumbs/tests/route_bound.rs::a_route_without_a_name_follows_its_switch",
+    "conformance/cases/config.json#defaults",
+    "conformance/cases/route.json#route-unnamed-disabled",
+]
+
+[[ability]]
+id = "config.missing-route-bound-breadcrumb-exception"
+upstream = "config('breadcrumbs.missing-route-bound-breadcrumb-exception'), default true"
+status = "covered"
+core = true
+tests = [
+    "crates/oxblade-breadcrumbs/tests/route_bound.rs::a_missing_definition_fails_or_renders_nothing_by_the_switch",
+    "conformance/cases/route.json#route-missing-disabled",
+]
+
+[[ability]]
+id = "config.invalid-named-breadcrumb-exception"
+upstream = "config('breadcrumbs.invalid-named-breadcrumb-exception'), default true"
+status = "covered"
+core = true
+tests = [
+    "crates/oxblade-breadcrumbs/tests/conformance.rs::a_missing_name_fails_or_returns_nothing_by_the_switch",
+    "conformance/cases/generate.json#missing-named-disabled",
+    "conformance/cases/generate.json#missing-parent-disabled",
+]
+
+[[ability]]
+id = "config.view-runtime"
+upstream = "Config::set('breadcrumbs.view', ...) changes the view for later render() calls"
+status = "diverged"
+reason = "Configuration is fixed after the application boots. Choose a view per call with Breadcrumbs::view."
+tests = ["crates/oxblade-breadcrumbs/tests/conformance.rs::a_view_chosen_per_call_replaces_the_runtime_config_change"]
+
+[[ability]]
+id = "config.files"
+upstream = "config('breadcrumbs.files'): the PHP files that define breadcrumbs, a string or a list"
+status = "diverged"
+reason = "Definitions are Rust code registered from a provider's boot hook, so there are no files to load."
+
+[[ability]]
+id = "config.manager-class"
+upstream = "config('breadcrumbs.manager-class'): a subclass of Manager"
+status = "diverged"
+reason = "Rust has no class substitution and the registry is a struct. Build it with Breadcrumbs::new or compose it."
+
+[[ability]]
+id = "config.generator-class"
+upstream = "config('breadcrumbs.generator-class'): a subclass of Generator, returning any collection"
+status = "diverged"
+reason = "A generator is injected with Breadcrumbs::with_generator instead of named in configuration, and it returns breadcrumbs rather than an arbitrary collection."
+tests = ["crates/oxblade-breadcrumbs/tests/core.rs::another_generator_replaces_the_trail"]
+
+# --- Provider ----------------------------------------------------------------------------------------------------
+
+[[ability]]
+id = "provider.register"
+upstream = "ServiceProvider::register(): default config, the Manager singleton and the Generator binding"
+status = "covered"
+core = true
+tests = [
+    "crates/oxblade-breadcrumbs/tests/core.rs::the_defaults_match_php",
+    "crates/oxblade-breadcrumbs/tests/conformance.rs::the_provider_registers_views_the_handle_and_the_override",
+    "conformance/cases/provider.json#other-package",
+]
+
+[[ability]]
+id = "provider.views"
+upstream = "loadViewsFrom(resources/views, 'breadcrumbs'): the breadcrumbs:: namespace, with application overrides"
+status = "covered"
+core = true
+tests = [
+    "crates/oxblade-breadcrumbs/tests/conformance.rs::the_provider_registers_views_the_handle_and_the_override",
+    "conformance/cases/provider.json#views-exist",
+    "conformance/cases/provider.json#application-view-override",
+]
+
+[[ability]]
+id = "provider.other-package"
+upstream = "Another package defining breadcrumbs from its provider's boot(Manager $breadcrumbs)"
+status = "covered"
+core = false
+tests = [
+    "crates/oxblade-breadcrumbs/tests/conformance.rs::the_provider_registers_views_the_handle_and_the_override",
+    "conformance/cases/provider.json#other-package",
+]
+
+[[ability]]
+id = "provider.deferred"
+upstream = "DeferrableProvider with provides(): the definitions file loads when the Manager is first resolved"
+status = "diverged"
+reason = "Nothing is loaded lazily: definitions are code that registers when a provider boots."
+
+[[ability]]
+id = "provider.discovery"
+upstream = "Composer extra.laravel: automatic provider registration and the Breadcrumbs alias"
+status = "diverged"
+reason = "Laravel for Rust has no package discovery. The application adds the provider and takes the registry with Inject<Breadcrumbs>."
+
+[[ability]]
+id = "provider.publish-config"
+upstream = "vendor:publish --tag=breadcrumbs-config"
+status = "diverged"
+reason = "There is nothing to publish: the application sets BreadcrumbsConfig in its own configuration."
+
+[[ability]]
+id = "provider.publish-views"
+upstream = "vendor:publish --tag=breadcrumbs-views"
+status = "diverged"
+reason = "An application overrides a bundled view by placing its own file in resources/views/vendor/breadcrumbs."
+
+[[ability]]
+id = "provider.register-breadcrumbs"
+upstream = "ServiceProvider::registerBreadcrumbs(): loads the configured definition files"
+status = "diverged"
+reason = "Definitions are registered in a provider's boot hook, so there is no loader to override."
+
+[[ability]]
+id = "provider.custom-child"
+upstream = "A child class of the provider overriding registerBreadcrumbs()"
+status = "diverged"
+reason = "Rust has no subclassing. An application provider that boots later registers its own definitions."
+
+# --- Views -------------------------------------------------------------------------------------------------------
+
+[[ability]]
+id = "view.bootstrap4"
+upstream = "breadcrumbs::bootstrap4"
+status = "covered"
+core = false
+tests = [
+    "crates/oxblade-breadcrumbs/tests/conformance.rs::the_bundled_views_match_php_byte_for_byte",
+    "conformance/cases/render.json#bootstrap4-mixed",
+    "conformance/cases/render.json#bootstrap4-escape",
+]
+
+[[ability]]
+id = "view.bootstrap5"
+upstream = "breadcrumbs::bootstrap5, the default view"
+status = "covered"
+core = true
+tests = [
+    "crates/oxblade-breadcrumbs/tests/conformance.rs::the_bundled_views_match_php_byte_for_byte",
+    "conformance/cases/render.json#bootstrap5-mixed",
+    "conformance/cases/render.json#bootstrap5-falsy",
+]
+
+[[ability]]
+id = "view.bulma"
+upstream = "breadcrumbs::bulma"
+status = "covered"
+core = false
+tests = [
+    "crates/oxblade-breadcrumbs/tests/conformance.rs::the_bundled_views_match_php_byte_for_byte",
+    "conformance/cases/render.json#bulma-last-with-url",
+]
+
+[[ability]]
+id = "view.foundation6"
+upstream = "breadcrumbs::foundation6"
+status = "covered"
+core = false
+tests = [
+    "crates/oxblade-breadcrumbs/tests/conformance.rs::the_bundled_views_match_php_byte_for_byte",
+    "conformance/cases/render.json#foundation6-mixed",
+]
+
+[[ability]]
+id = "view.json-ld"
+upstream = "breadcrumbs::json-ld: JSON-LD structured data, with Request::fullUrl() for a breadcrumb without a URL"
+status = "covered"
+core = true
+tests = [
+    "crates/oxblade-breadcrumbs/tests/conformance.rs::json_ld_matches_php",
+    "crates/oxblade-breadcrumbs/tests/route_bound.rs::a_route_bound_call_renders_the_current_route",
+    "conformance/cases/render.json#json-ld-image-nested",
+    "conformance/cases/route.json#route-json-ld-full-url",
+]
+
+[[ability]]
+id = "view.materialize"
+upstream = "breadcrumbs::materialize"
+status = "covered"
+core = false
+tests = [
+    "crates/oxblade-breadcrumbs/tests/conformance.rs::the_bundled_views_match_php_byte_for_byte",
+    "conformance/cases/render.json#materialize-mixed",
+]
+
+[[ability]]
+id = "view.tailwind"
+upstream = "breadcrumbs::tailwind"
+status = "covered"
+core = true
+tests = [
+    "crates/oxblade-breadcrumbs/tests/conformance.rs::the_bundled_views_match_php_byte_for_byte",
+    "crates/oxblade-breadcrumbs/tests/route_bound.rs::a_route_bound_call_renders_the_current_route",
+    "conformance/cases/render.json#tailwind-single",
+    "conformance/cases/route.json#route-named-tailwind",
+]
+
+[[ability]]
+id = "view.uikit"
+upstream = "breadcrumbs::uikit"
+status = "covered"
+core = false
+tests = [
+    "crates/oxblade-breadcrumbs/tests/conformance.rs::the_bundled_views_match_php_byte_for_byte",
+    "conformance/cases/render.json#uikit-mixed",
+]
+
+[[ability]]
+id = "view.json-ld.script-escaping"
+upstream = "json-ld writes < and > as they are, with json_encode's default flags"
+status = "diverged"
+reason = "The JSON-LD view escapes < and > as \\u003C and \\u003E. PHP escapes slashes, so a title cannot close the script element, but a comment opener in the data still changes the HTML tokenizer's script state."
+tests = ["crates/oxblade-breadcrumbs/tests/conformance.rs::json_ld_escapes_angle_brackets"]
+
+# --- Route-bound calls -------------------------------------------------------------------------------------------
+
+[[ability]]
+id = "route-bound.render"
+upstream = "generate() with no name uses the current route's name and parameters"
+status = "covered"
+core = true
+tests = [
+    "crates/oxblade-breadcrumbs/tests/route_bound.rs::a_route_bound_call_renders_the_current_route",
+    "crates/oxblade-breadcrumbs/tests/route_bound.rs::a_route_outside_the_middleware_group_fails_with_a_hint",
+    "conformance/cases/route.json#route-render",
+]
+
+[[ability]]
+id = "route-bound.parameters"
+upstream = "The current route's parameters in parameter-name order, domain first, absent optional parameters as null"
+status = "covered"
+core = true
+tests = [
+    "crates/oxblade-breadcrumbs/tests/route_bound.rs::the_route_parameters_reach_the_definition",
+    "crates/oxblade-breadcrumbs/tests/core.rs::parameter_names_follow_the_route_pattern_grammar",
+    "conformance/cases/route.json#route-optional-one",
+    "conformance/cases/route.json#route-domain",
+]
+
+[[ability]]
+id = "route-bound.errors-404"
+upstream = "A request that matched no route takes the name errors.404"
+status = "covered"
+core = true
+tests = [
+    "crates/oxblade-breadcrumbs/tests/route_bound.rs::a_request_that_matched_no_route_renders_the_404_trail",
+    "crates/oxblade-breadcrumbs/tests/conformance.rs::exists_matches_php",
+    "conformance/cases/route.json#route-404-page",
+    "conformance/cases/generate.json#exists-null-finds-404",
+]
+
+[[ability]]
+id = "route-bound.model-binding"
+upstream = "Route model binding: the definition receives the bound models"
+status = "diverged"
+reason = "A definition receives the route's string parameters. Bound models are not on the route in Laravel for Rust; pass the model to a named call instead."
+tests = ["crates/oxblade-breadcrumbs/tests/route_bound.rs::the_route_parameters_reach_the_definition"]
+
+[[ability]]
+id = "route-bound.identity"
+upstream = "A route's name is independent of its action"
+status = "diverged"
+reason = "Laravel for Rust routes have no names: a definition matches a route by its handler's path, or by a module suffix of it. One handler behind two routes gets one trail, a fallback counts as named, and a missing definition is reported with the handler's path."
+tests = ["crates/oxblade-breadcrumbs/tests/route_bound.rs::a_fallback_and_a_shared_handler_are_named_by_the_handler"]
+
+# --- Templates ---------------------------------------------------------------------------------------------------
+
+[[ability]]
+id = "facade.templates"
+upstream = "The Breadcrumbs facade in Blade: render(), view(), generate(), exists() and current()"
+status = "covered"
+core = true
+tests = [
+    "crates/oxblade-breadcrumbs/tests/conformance.rs::blade_views_print_the_trail_unescaped",
+    "crates/oxblade-breadcrumbs/tests/conformance.rs::a_template_helper_cannot_recurse_through_views",
+    "conformance/cases/generate.json#page-in-blade",
+    "conformance/cases/generate.json#loop-over-generate",
+]
+
+[[ability]]
+id = "blade.output"
+upstream = "{{ Breadcrumbs::render() }} prints the view's HTML unescaped, in a page and in a layout section"
+status = "covered"
+core = true
+tests = [
+    "crates/oxblade-breadcrumbs/tests/conformance.rs::blade_views_print_the_trail_unescaped",
+    "conformance/cases/generate.json#section-in-blade",
+]

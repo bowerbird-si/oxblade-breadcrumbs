@@ -1,0 +1,173 @@
+#![allow(missing_docs, clippy::unwrap_used, clippy::expect_used)]
+//! The pieces that need no application: trails, parameters, definitions, the generator, the
+//! route pattern parser and the JSON-LD document.
+
+use std::sync::Arc;
+
+use oxblade_breadcrumbs::{
+    Breadcrumb, Breadcrumbs, BreadcrumbsConfig, Definitions, Error, Generator, MAX_PARENT_DEPTH,
+    Params, Trail,
+    TrailGenerator, json_ld, parameter_names,
+};
+use serde_json::{Map, Value, json};
+
+#[test]
+fn push_adds_a_breadcrumb_with_its_data_before_title_and_url() {
+    let mut trail = Trail::detached();
+    trail
+        .push_link("Home", "/")
+        .push("About")
+        .push_with("Home", Some("/real".to_owned()), [("title", json!("Ignored")), ("icon", json!("x"))]);
+    assert_eq!(trail.crumbs().len(), 3);
+    assert_eq!(trail.crumbs()[2].to_value(), json!({ "icon": "x", "title": "Home", "url": "/real" }));
+    assert_eq!(json!(trail.crumbs()[2]), json!({ "icon": "x", "title": "Home", "url": "/real" }));
+}
+
+#[test]
+fn params_are_read_by_position() {
+    let values = [json!("a"), json!(1)];
+    let params = Params::new(&values);
+    assert_eq!(params.len(), 2);
+    assert_eq!(params.string(0).unwrap(), "a");
+    assert_eq!(params.typed::<i64>(1).unwrap(), 1);
+    assert!(matches!(params.string(1), Err(Error::NotAString { index: 1 })));
+    assert!(matches!(params.value(2), Err(Error::MissingParameter { index: 2 })));
+    assert!(matches!(params.typed::<String>(1), Err(Error::WrongParameter { index: 1, .. })));
+    assert!(Params::default().is_empty());
+}
+
+#[test]
+fn a_parent_without_a_definition_fails() {
+    let mut trail = Trail::detached();
+    let error = trail.parent("nope", &[]).unwrap_err();
+    assert_eq!(error.to_string(), "Breadcrumb not found with name \"nope\"");
+}
+
+#[test]
+fn for_rejects_a_name_twice() {
+    let breadcrumbs = Breadcrumbs::new();
+    breadcrumbs.for_("home", |_: &mut Trail, _: &Params| Ok(())).unwrap();
+    let error = breadcrumbs
+        .for_("home", |_: &mut Trail, _: &Params| Ok(()))
+        .unwrap_err();
+    assert_eq!(error.to_string(), "Breadcrumb name \"home\" has already been registered");
+}
+
+#[test]
+fn a_trail_keeps_the_definitions_it_started_with() {
+    let breadcrumbs = Breadcrumbs::new();
+    breadcrumbs
+        .for_("a", |trail: &mut Trail, _: &Params| {
+            // Registered while the trail is generated: too late for this trail, as in PHP.
+            trail.push("A");
+            Ok(())
+        })
+        .unwrap();
+    let definitions = Definitions::default();
+    let trail = TrailGenerator.generate(&definitions, "a", &Params::default()).unwrap_err();
+    assert!(matches!(trail, Error::InvalidBreadcrumb { name, route_bound: false } if name == "a"));
+    assert!(breadcrumbs.definitions().contains("a"));
+    assert_eq!(breadcrumbs.definitions().names(), ["a"]);
+}
+
+#[test]
+fn another_generator_replaces_the_trail() {
+    struct Fixed;
+    impl Generator for Fixed {
+        fn generate(
+            &self,
+            _: &Definitions,
+            _: &str,
+            _: &Params<'_>,
+        ) -> Result<Vec<Breadcrumb>, Error> {
+            Ok(vec![Breadcrumb::new("Fixed", None, Map::new())])
+        }
+    }
+    let breadcrumbs = Breadcrumbs::with_generator(Arc::new(Fixed));
+    assert_eq!(json!(breadcrumbs.generate(Some("anything"), &[]).unwrap()), json!([{ "title": "Fixed", "url": null }]));
+}
+
+#[test]
+fn the_depth_limit_is_the_parent_depth() {
+    assert_eq!(MAX_PARENT_DEPTH, 32);
+}
+
+#[test]
+fn parameter_names_follow_the_route_pattern_grammar() {
+    assert_eq!(parameter_names(None, "/users/{user}"), ["user"]);
+    assert_eq!(parameter_names(None, "/post-{id}/{page?}"), ["id", "page"]);
+    assert_eq!(parameter_names(None, "/files/{*path}"), ["path"]);
+    assert_eq!(parameter_names(None, "/posts/{post:slug}"), ["post"]);
+    assert_eq!(parameter_names(None, "/{{literal}}/{name}"), ["name"]);
+    assert_eq!(parameter_names(None, "/plain"), Vec::<String>::new());
+    assert_eq!(parameter_names(None, "/no{text}trailing"), Vec::<String>::new());
+    assert_eq!(
+        parameter_names(Some("{account}.example.com"), "/d/{id}"),
+        ["account", "id"]
+    );
+}
+
+#[test]
+fn json_ld_takes_the_url_or_the_full_url_and_the_image() {
+    let crumbs = vec![
+        crumb("Home", Some("http://localhost"), &[("image", json!({"url": "http://localhost/i.png"}))]),
+        crumb("Now", Some(""), &[]),
+        crumb("Zero", Some("0"), &[]),
+    ];
+    assert_eq!(
+        json_ld(&crumbs, "http://localhost/now"),
+        concat!(
+            "{\"@context\":\"https:\\/\\/schema.org\",\"@type\":\"BreadcrumbList\",\"itemListElement\":[",
+            "{\"@type\":\"ListItem\",\"position\":1,\"item\":{\"@id\":\"http:\\/\\/localhost\",\"name\":\"Home\",\"image\":{\"url\":\"http:\\/\\/localhost\\/i.png\"}}},",
+            "{\"@type\":\"ListItem\",\"position\":2,\"item\":{\"@id\":\"http:\\/\\/localhost\\/now\",\"name\":\"Now\",\"image\":null}},",
+            "{\"@type\":\"ListItem\",\"position\":3,\"item\":{\"@id\":\"http:\\/\\/localhost\\/now\",\"name\":\"Zero\",\"image\":null}}]}"
+        )
+    );
+    assert_eq!(json_ld(&[], "http://localhost"), "{\"@context\":\"https:\\/\\/schema.org\",\"@type\":\"BreadcrumbList\",\"itemListElement\":[]}");
+}
+
+#[test]
+fn json_ld_is_empty_when_encoding_fails() {
+    let mut nested = Value::Null;
+    for _ in 0..600 {
+        nested = Value::Array(vec![nested]);
+    }
+    let crumb = crumb("Deep", None, &[("image", nested)]);
+    assert_eq!(json_ld(&[crumb], "http://localhost"), "");
+}
+
+/// A breadcrumb with data, as a definition adds one.
+fn crumb(title: &str, url: Option<&str>, data: &[(&str, Value)]) -> Breadcrumb {
+    Breadcrumb::new(
+        title,
+        url.map(str::to_owned),
+        data.iter().map(|(key, value)| ((*key).to_owned(), value.clone())).collect(),
+    )
+}
+
+#[test]
+fn the_defaults_match_php() {
+    let document: Value = serde_json::from_str(
+        &std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/../../conformance/fixtures/config.json"))
+            .unwrap(),
+    )
+    .unwrap();
+    let php = document["cases"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|case| case["id"] == "defaults")
+        .unwrap()["out"]
+        .clone();
+    let config = BreadcrumbsConfig::default();
+    assert_eq!(php["view"], config.view);
+    assert_eq!(php["unnamed-route-exception"], config.unnamed_route_exception);
+    assert_eq!(
+        php["missing-route-bound-breadcrumb-exception"],
+        config.missing_route_bound_breadcrumb_exception
+    );
+    assert_eq!(
+        php["invalid-named-breadcrumb-exception"],
+        config.invalid_named_breadcrumb_exception
+    );
+}
