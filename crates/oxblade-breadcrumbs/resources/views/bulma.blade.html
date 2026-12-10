@@ -1,0 +1,23 @@
+{{-- Ported from diglactic/laravel-breadcrumbs 10.1.0 resources/views/bulma.blade.php (MIT). --}}@unless (breadcrumbs.is_empty())
+    <nav class="breadcrumb" aria-label="breadcrumbs">
+        <ul>
+            @foreach (breadcrumb in breadcrumbs)
+
+                @if (loop.last)
+                    @if (php::boolval(breadcrumb.url))
+                        <li class="is-active"><a href="{{ breadcrumb.url }}" aria-current="page">{{ breadcrumb.title }}</a></li>
+                    @else
+                        <li class="is-active"><a aria-current="page">{{ breadcrumb.title }}</a></li>
+                    @endif
+                @else
+                    @if (php::boolval(breadcrumb.url))
+                        <li><a href="{{ breadcrumb.url }}">{{ breadcrumb.title }}</a></li>
+                    @else
+                        <li class="is-active"><a>{{ breadcrumb.title }}</a></li>
+                    @endif
+                @endif
+
+            @endforeach
+        </ul>
+    </nav>
+@endunless

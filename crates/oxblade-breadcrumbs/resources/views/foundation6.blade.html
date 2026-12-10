@@ -1,0 +1,17 @@
+{{-- Ported from diglactic/laravel-breadcrumbs 10.1.0 resources/views/foundation6.blade.php (MIT). --}}@unless (breadcrumbs.is_empty())
+    <nav aria-label="You are here:" role="navigation">
+        <ul class="breadcrumbs">
+            @foreach (breadcrumb in breadcrumbs)
+
+                @if (loop.last)
+                    <li class="current"><span class="show-for-sr">Current:</span> {{ breadcrumb.title }}</li>
+                @elseif (php::boolval(breadcrumb.url))
+                    <li><a href="{{ breadcrumb.url }}">{{ breadcrumb.title }}</a></li>
+                @else
+                    <li class="disabled">{{ breadcrumb.title }}</li>
+                @endif
+
+            @endforeach
+        </ul>
+    </nav>
+@endunless

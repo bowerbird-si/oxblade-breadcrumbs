@@ -1,0 +1,13 @@
+{{-- Ported from diglactic/laravel-breadcrumbs 10.1.0 resources/views/uikit.blade.php (MIT). --}}@unless (breadcrumbs.is_empty())
+    <ul class="uk-breadcrumb">
+        @foreach (breadcrumb in breadcrumbs)
+            @if (loop.last)
+                <li><span>{{ breadcrumb.title }}</span></li>
+            @elseif (php::boolval(breadcrumb.url))
+                <li><a href="{{ breadcrumb.url }}">{{ breadcrumb.title }}</a></li>
+            @else
+                <li class="uk-disabled"><a>{{ breadcrumb.title }}</a></li>
+            @endif
+        @endforeach
+    </ul>
+@endunless

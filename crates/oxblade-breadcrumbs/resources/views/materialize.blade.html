@@ -1,0 +1,17 @@
+{{-- Ported from diglactic/laravel-breadcrumbs 10.1.0 resources/views/materialize.blade.php (MIT). --}}@unless (breadcrumbs.is_empty())
+    <nav>
+        <div class="nav-wrapper">
+            <div class="col s12">
+                @foreach (breadcrumb in breadcrumbs)
+
+                    @if (php::boolval(breadcrumb.url) && !loop.last)
+                        <a href="{{ breadcrumb.url }}" class="breadcrumb">{{ breadcrumb.title }}</a>
+                    @else
+                        <span class="breadcrumb">{{ breadcrumb.title }}</span>
+                    @endif
+
+                @endforeach
+            </div>
+        </div>
+    </nav>
+@endunless
