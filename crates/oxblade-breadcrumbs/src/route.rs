@@ -4,7 +4,8 @@ use laravel::context::Context;
 use serde::{Deserialize, Serialize, de::DeserializeOwned};
 use serde_json::Value;
 
-use crate::{Breadcrumbs, Error, Result};
+use crate::breadcrumbs::bound_name;
+use crate::{Breadcrumbs, Definitions, Error, Result};
 
 /// The hidden context key of the route [`capture_current_route`](crate::capture_current_route) and
 /// [`share_current_route`](crate::share_current_route) store.
@@ -101,7 +102,7 @@ fn capture(request: &laravel::http::Request, breadcrumbs: Option<&Breadcrumbs>) 
     let unnamed = handler.contains(' ');
     let stored = match breadcrumbs {
         Some(breadcrumbs) if !unnamed => {
-            if breadcrumbs.bound_name(&handler).is_some() {
+            if bound_name(&breadcrumbs.definitions(), &handler).is_some() {
                 Stored::Bound {
                     handler,
                     params: parameters(route),
@@ -181,7 +182,11 @@ fn placeholder(segment: &str) -> Option<String> {
 /// The override of `set_current_route` comes first, then the captured route, then `errors.404`.
 /// Both are read in a web request only: the framework copies hidden context values into queued
 /// jobs, and a job is not that request.
-pub(crate) fn current() -> Result<Current> {
+///
+/// `definitions` are the definitions the call works with. A handler that one of them is bound to
+/// was not necessarily bound when the middleware ran, which keeps a route's parameters only
+/// then; that handler takes them from the live request.
+pub(crate) fn current(definitions: &Definitions) -> Result<Current> {
     if in_request() {
         if let Some(override_) = read::<Override>(OVERRIDE_KEY) {
             return Ok(Current {
@@ -193,8 +198,8 @@ pub(crate) fn current() -> Result<Current> {
         return match read::<Stored>(ROUTE_KEY) {
             Some(Stored::Unnamed { method, uri }) => Err(Error::UnnamedRoute { method, uri }),
             Some(Stored::Handler { handler }) => Ok(Current {
+                params: late_parameters(definitions, &handler),
                 name: handler,
-                params: Vec::new(),
                 exact: false,
             }),
             Some(Stored::Bound { handler, params }) => Ok(Current {
@@ -234,7 +239,11 @@ pub(crate) fn current() -> Result<Current> {
 /// keeps it for the request's handlers; a route captured by hand keeps it in the hidden context;
 /// outside both, it is the application's origin.
 pub(crate) fn full_url() -> String {
-    if let Ok(url) = REQUEST_URL.try_with(String::clone) {
+    // The request's URL outlives its context on the task: a job the request runs inline runs
+    // under a new context, which is not the request.
+    if in_request()
+        && let Ok(url) = REQUEST_URL.try_with(String::clone)
+    {
         return url;
     }
     if in_request()
@@ -292,9 +301,26 @@ fn not_found() -> Current {
     }
 }
 
-/// The handler of the route that matched, when the framework's context holds it. No supported
-/// call exposes it to synchronous code; this reads the context's copy through a throwaway request.
-fn matched_handler() -> Option<String> {
+/// The route that matched, as the framework's context holds it, read through `read`. No
+/// supported call exposes it to synchronous code; this reads the context's copy through a
+/// throwaway request.
+fn with_matched_route<T>(read: impl FnOnce(&laravel::routing::CurrentRoute) -> T) -> Option<T> {
     let request = laravel::http::Request::from_http(http::Request::new(axum::body::Body::empty()));
-    request.current_route().map(|route| route.handler().to_owned())
+    let route = request.current_route()?;
+    Some(read(route))
+}
+
+/// The handler of the route that matched.
+fn matched_handler() -> Option<String> {
+    with_matched_route(|route| route.handler().to_owned())
+}
+
+/// The parameters of the route a definition was bound to after the middleware ran. The
+/// middleware kept none for that handler, so they come from the live request, as PHP's
+/// `Route::parameters()` gives them to a definition registered during the request.
+fn late_parameters(definitions: &Definitions, handler: &str) -> Vec<Value> {
+    if bound_name(definitions, handler).is_none() {
+        return Vec::new();
+    }
+    with_matched_route(parameters).unwrap_or_default()
 }

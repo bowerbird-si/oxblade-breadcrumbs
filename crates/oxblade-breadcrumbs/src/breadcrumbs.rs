@@ -136,10 +136,13 @@ impl Breadcrumbs {
     pub fn exists(&self, name: Option<&str>) -> bool {
         match name {
             Some(name) => self.definitions().contains(name),
-            None => match route::current() {
-                Ok(current) => self.definitions().contains(&self.definition_name(&current)),
-                Err(_) => false,
-            },
+            None => {
+                let definitions = self.registry.snapshot();
+                match route::current(&definitions) {
+                    Ok(current) => definitions.contains(&definition_name(&definitions, &current)),
+                    Err(_) => false,
+                }
+            }
         }
     }
 
@@ -154,12 +157,14 @@ impl Breadcrumbs {
     /// for a route without a name, unless `unnamed_route_exception` is off; and whatever a
     /// definition returns.
     pub fn generate(&self, name: Option<&str>, params: &[Value]) -> Result<Vec<crate::Breadcrumb>, Error> {
+        // One snapshot gives the current route its definition and builds the trail: a definition
+        // registered meanwhile cannot name a definition the generator does not have.
         let definitions = self.registry.snapshot();
         let (name, params, route_bound) = match name {
             Some(name) => (name.to_owned(), params.to_vec(), false),
-            None => match route::current() {
+            None => match route::current(&definitions) {
                 Ok(current) => {
-                    let name = self.definition_name(&current);
+                    let name = definition_name(&definitions, &current);
                     (name, current.params, true)
                 }
                 Err(error @ Error::UnnamedRoute { .. }) => {
@@ -241,40 +246,6 @@ impl Breadcrumbs {
         route::clear_current();
     }
 
-    /// The definition a route-bound call looks up: the override's name as it is, as PHP looks
-    /// up what `setCurrentRoute` gave, or the definition the handler's path names.
-    fn definition_name(&self, current: &route::Current) -> String {
-        if current.exact {
-            current.name.clone()
-        } else {
-            self.bound_name(&current.name)
-                .unwrap_or_else(|| current.name.clone())
-        }
-    }
-
-    /// The definition a route's handler path names: the definition with the handler's full path,
-    /// or else the longest one whose name ends the path after a `::` and keeps a `::` of its own.
-    /// `photos::show` names the handler `show` of a module `photos`; `show` on its own names
-    /// nothing, as it is for calls that name their trail.
-    pub(crate) fn bound_name(&self, handler: &str) -> Option<String> {
-        let definitions = self.registry.snapshot();
-        if definitions.contains(handler) {
-            return Some(handler.to_owned());
-        }
-        let mut cuts = handler.match_indices("::").map(|(index, _)| index).peekable();
-        while let Some(index) = cuts.next() {
-            // The last `::` leaves a bare name, which is never bound to a route.
-            if cuts.peek().is_none() {
-                break;
-            }
-            let candidate = &handler[index + 2..];
-            if definitions.contains(candidate) {
-                return Some(candidate.to_owned());
-            }
-        }
-        None
-    }
-
     /// What a missing name does: PHP fails, or returns no breadcrumbs when the switch is off.
     fn missing(&self, name: String, route_bound: bool) -> Result<Vec<crate::Breadcrumb>, Error> {
         let config = BreadcrumbsConfig::current();
@@ -289,4 +260,36 @@ impl Breadcrumbs {
             Ok(Vec::new())
         }
     }
+}
+
+/// The definition a route-bound call looks up: the override's name as it is, as PHP looks
+/// up what `setCurrentRoute` gave, or the definition the handler's path names in `definitions`.
+fn definition_name(definitions: &Definitions, current: &route::Current) -> String {
+    if current.exact {
+        current.name.clone()
+    } else {
+        bound_name(definitions, &current.name).unwrap_or_else(|| current.name.clone())
+    }
+}
+
+/// The definition a route's handler path names in `definitions`: the definition with the
+/// handler's full path, or else the longest one whose name ends the path after a `::` and keeps
+/// a `::` of its own. `photos::show` names the handler `show` of a module `photos`; `show` on
+/// its own names nothing, as it is for calls that name their trail.
+pub(crate) fn bound_name(definitions: &Definitions, handler: &str) -> Option<String> {
+    if definitions.contains(handler) {
+        return Some(handler.to_owned());
+    }
+    let mut cuts = handler.match_indices("::").map(|(index, _)| index).peekable();
+    while let Some(index) = cuts.next() {
+        // The last `::` leaves a bare name, which is never bound to a route.
+        if cuts.peek().is_none() {
+            break;
+        }
+        let candidate = &handler[index + 2..];
+        if definitions.contains(candidate) {
+            return Some(candidate.to_owned());
+        }
+    }
+    None
 }

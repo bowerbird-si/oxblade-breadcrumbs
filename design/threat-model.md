@@ -41,13 +41,16 @@ the package reads, the request's URL, and the names a template gives the helpers
   that handler; the method and the URI pattern, only for a route without a handler. The framework copies
   hidden values into the payloads of the jobs a request dispatches, so a request's parameters reach its
   jobs only on a route that has a definition, and its URL never does. The package reads the value in a web
-  request only, so a queued job never renders the route of the request that dispatched it. The value is
-  never logged.
+  request only, so a queued job never renders the route of the request that dispatched it. A definition
+  registered after the middleware ran, during the request, takes the route's parameters from the
+  request's context then, in a web request only; nothing more is stored. The value is never logged.
 - **The request's URL.** JSON-LD takes the request's full URL, query string included, for a breadcrumb
   without one (PHP's `Request::fullUrl()`). The middleware passes it to the request's handling as a
-  task-local, which no job payload carries. An error page the framework renders for a route in the `web`
+  task-local, which no job payload carries. It is read during a web request only. A job the request runs
+  inline (`dispatch_sync`) runs under a new context on the same task, where the task-local is still
+  reachable, and names the origin instead. An error page the framework renders for a route in the `web`
   group still has it. A 404 page, where no route ran the middleware, a task the application spawns on its
-  own, and code outside a request name the application's origin instead.
+  own under the application's context, and code outside a request name the application's origin instead.
 - **Capture by hand.** `capture_current_route` keeps everything, the full URL included, in the hidden
   context. It is the application's call to make, for a route outside the `web` group, and the job payloads
   of that request then carry the URL.

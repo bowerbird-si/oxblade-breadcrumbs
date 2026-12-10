@@ -79,7 +79,9 @@ fn routes(route: &mut laravel::routing::Router) {
 The middleware keeps what a route-bound call needs, in the hidden context: the handler's path, the route's
 parameters when a definition is bound to that handler, and the method and the URI pattern of a route without a
 handler. The framework copies hidden values into the payloads of the jobs a request dispatches, so nothing
-else is kept: the request's URL stays with the request. [Security](security.md) has the detail.
+else is kept: the request's URL stays with the request. A definition registered while the request runs,
+after the middleware, still gets the route's parameters: they are read from the request then, and nothing
+more is stored. [Security](security.md) has the detail.
 
 
 A handler can also capture its own route, before rendering:

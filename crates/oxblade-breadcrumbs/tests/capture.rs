@@ -2,6 +2,8 @@
 //! What the middleware keeps of a request, and what stays with it. The framework copies hidden
 //! context values into the payloads of the jobs a request dispatches.
 
+use std::sync::OnceLock;
+
 use laravel::{
     Application,
     container::Inject,
@@ -18,6 +20,9 @@ use serde_json::{Value, json};
 /// The hidden keys the package stores under.
 const ROUTE: &str = "oxblade-breadcrumbs.route";
 const OVERRIDE: &str = "oxblade-breadcrumbs.override";
+
+/// The application, for the handler that runs work the way `dispatch_sync` runs a job.
+static INLINE_APP: OnceLock<Application> = OnceLock::new();
 
 struct Definitions;
 
@@ -59,6 +64,34 @@ mod pages {
     /// A route whose handler fails.
     pub async fn boom(_: Request) -> laravel::Result<&'static str> {
         Err(laravel::Error::new(500, std::io::Error::other("boom")))
+    }
+
+    /// A route that registers its definition while the request runs.
+    pub async fn late(breadcrumbs: Inject<Breadcrumbs>, _: Request) -> Json<Value> {
+        breadcrumbs
+            .for_("pages::late", |trail: &mut Trail, params: &Params| {
+                trail.push(params.string(0)?);
+                Ok(())
+            })
+            .unwrap();
+        Json(json!({
+            "route": laravel::context::get_hidden::<Value>(ROUTE),
+            "exists": breadcrumbs.exists(None),
+            "titles": breadcrumbs
+                .generate(None, &[])
+                .unwrap()
+                .into_iter()
+                .map(|crumb| crumb.title)
+                .collect::<Vec<_>>(),
+        }))
+    }
+
+    /// A route that runs work as `dispatch_sync` runs a job: under the application's context,
+    /// outside any request, on the request's own task.
+    pub async fn inline(breadcrumbs: Inject<Breadcrumbs>, _: Request) -> Json<Value> {
+        let app = INLINE_APP.get().expect("the application").clone();
+        let breadcrumbs = Clone::clone(&*breadcrumbs);
+        Json(app.scope(async move || dump(&breadcrumbs)).await)
     }
 }
 
@@ -120,6 +153,8 @@ fn app() -> (Application, tempfile::TempDir) {
                 route.get("/posts/{post}", pages::post);
                 route.get("/by-hand/{id}", pages::by_hand);
                 route.redirect("/old", "/new");
+                route.get("/late/{id}", pages::late);
+                route.get("/inline/{id}", pages::inline);
             });
         })
         .create();
@@ -174,6 +209,40 @@ async fn the_requests_url_reaches_json_ld_without_being_stored() {
         json!("http://localhost/posts/7?q=2")
     );
     assert_eq!(get(&app, "/old").await["@id"], json!("http://localhost/old"));
+}
+
+/// The middleware keeps a route's parameters only when a definition is bound to the handler by
+/// then. A definition registered while the request runs, which PHP's `Breadcrumbs::for` allows,
+/// still gets them: they come from the live request.
+#[tokio::test]
+async fn a_definition_registered_during_the_request_gets_the_routes_parameters() {
+    let (app, _root) = app();
+    app.boot().await.unwrap();
+    let late = get(&app, "/late/7?q=7").await;
+    // The middleware ran before the definition existed, so it kept the handler's path only.
+    assert_eq!(
+        late,
+        json!({
+            "route": { "Handler": { "handler": format!("{}::pages::late", module_path!()) } },
+            "exists": true,
+            "titles": ["7"],
+        })
+    );
+}
+
+/// A job the request runs inline, as `dispatch_sync` does, runs under the application's context
+/// on the request's own task, where the request's URL is still reachable. The job is not the
+/// request, so JSON-LD must not take the URL from there.
+#[tokio::test]
+async fn a_job_run_inside_the_request_does_not_see_its_url() {
+    let (app, _root) = app();
+    INLINE_APP.set(app.clone()).unwrap();
+    app.boot().await.unwrap();
+    let inline = get(&app, "/inline/7?q=8").await;
+    assert_eq!(
+        inline,
+        json!({ "route": null, "override": null, "@id": "http://localhost" })
+    );
 }
 
 #[tokio::test]

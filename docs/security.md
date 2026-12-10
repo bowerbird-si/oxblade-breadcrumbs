@@ -34,7 +34,8 @@ the repository, in [`design/threat-model.md`](../design/threat-model.md).
   the route, the route's parameters when a definition is bound to that handler, and the method and the URI
   pattern of a route without a handler. The package reads these during a web request only.
 - **The request's URL is not stored.** JSON-LD takes it for a breadcrumb without a URL from the request's
-  own handling, where no queued job can carry it.
+  own handling, where no queued job can carry it. A job the request runs inline (`dispatch_sync`) runs
+  under a new context on the request's task, and does not get it.
 
 ## What the application must still do
 

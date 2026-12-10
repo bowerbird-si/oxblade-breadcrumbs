@@ -120,19 +120,31 @@ Result<laravel::view::View>`, `render(Option<&str>, &[Value]) -> Result<laravel:
   and the handler path ends with `::` + the name. The longest match wins. A name without `::` never matches a
   route, so adding a definition cannot change which trail another route gets unless it names that route more
   specifically. A route without a handler is unnamed.
-- Capture: the provider appends `ShareCurrentRoute` to the `web` group. The middleware stores handler, URI pattern,
-  method, parameters and full URL in one hidden context value; `share_current_route(&request)` does the same from a
-  handler or another group. Stored values are read only in a request context (`Context::is_request()`), so a queued
-  job never sees a request's route. Without a stored route the request matched no route and the name is `errors.404`.
-  When a fresh `Request::from_http(..).current_route()` (a public call, used for this diagnosis only) shows that a
-  route did match, the `errors.404` failure carries a help text naming the route and the middleware.
+- Capture: the provider appends `share_current_route` to the `web` group. The middleware keeps, in one hidden
+  context value, only what a route-bound call needs: the handler's path; the route's parameters, when a
+  definition is bound to that handler; the method and the URI pattern, only for a route without a handler.
+  Never the URL, which the framework would copy into the payloads of queued jobs.
+  `capture_current_route(&request)` keeps everything, from a handler or another group. Stored values are read
+  only in a request context (`Context::is_request()`), so a queued job never sees a request's route. The
+  middleware passes the URL to the request's handling as a task-local, which `full_url()` reads in a request
+  only: a job the request runs inline (`dispatch_sync`, a new context on the same task) does not get it.
+  Without a stored route the request matched no route and the name is `errors.404`. When a fresh
+  `Request::from_http(..).current_route()` (a public call, used for this diagnosis only) shows that a route
+  did match, the `errors.404` failure carries a help text naming the route and the middleware. A definition
+  registered after the middleware ran, during the request, takes the route's parameters from that same read.
+- One snapshot of the definitions gives a route-bound call its name and builds its trail, so a definition
+  registered meanwhile cannot name one the generator does not have.
 - Parameters: the declared names of the domain pattern then the URI pattern, each with its value or `null`.
-- `set_current_route` stores name and parameters the same way: the override lasts for the request.
+- `set_current_route` stores name and parameters the same way: the override lasts for the request, and is
+  set and read in a web request only.
 - Views: `resources/views/*.blade.html`, translated with a provenance comment, embedded, registered as
   `breadcrumbs::*`.
 - JSON-LD: `json_ld(&[Breadcrumb], full_url)` builds the document and encodes it with
-  `oxblade::encode::json(.., Some(JsonFlags::HEX_TAG), None)`. The helper reads the stored full URL and otherwise
-  uses the application origin.
+  `oxblade::encode::json(.., Some(JsonFlags::HEX_TAG), None)`. The helper takes the URL of the request's
+  handling and otherwise the application origin. `json_ld_of` reads a trail as JSON the way the PHP view
+  does: `foreach` gives a list's indices and an object's integer keys, and the position is that plus one. A
+  key that is not an integer, which fails PHP with a `TypeError`, or an encoding failure gives an empty
+  document.
 - Template helpers: `breadcrumbs::render([name, params..])` and `breadcrumbs::view(view, [name, params..])` stand
   for `{{ Breadcrumbs::render(..) }}` and `{{ Breadcrumbs::view(..) }}` and return trusted HTML;
   `breadcrumbs::generate([name, params..])` returns the list, `breadcrumbs::exists([name])` a bool,
