@@ -1,7 +1,7 @@
 /target
 /conformance/php/vendor
+/conformance/php/bootstrap/cache/*.php
+/conformance/php/bootstrap/cache/*.manifest
+/conformance/php/storage
 /fuzz/target
 /fuzz/corpus/*/.*
-/conformance/php/app/bootstrap/cache/*.php
-/conformance/php/app/bootstrap/cache/*.manifest
-/conformance/php/app/storage
