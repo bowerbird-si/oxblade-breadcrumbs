@@ -10,11 +10,11 @@ render through oxblade. Rust 1.99 or newer is needed.
 
 ## Install
 
-The crate is not released yet. Until the first release, install it from Git:
+Add the crate and the Blade engine to the application's dependencies:
 
 ```toml
 [dependencies]
-oxblade-breadcrumbs = { git = "https://github.com/bowerbird-si/oxblade-breadcrumbs" }
+oxblade-breadcrumbs = "0.1"
 oxblade-laravel = "0.5"
 ```
 

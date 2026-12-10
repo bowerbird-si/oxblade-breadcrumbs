@@ -1,20 +1,20 @@
 # oxblade-breadcrumbs
 
 <!-- kit:badges -->
-[![CI](https://img.shields.io/github/actions/workflow/status/bowerbird-si/oxblade-breadcrumbs/ci.yml?branch=main&style=flat&logo=githubactions&logoColor=white&label=CI)](https://github.com/bowerbird-si/oxblade-breadcrumbs/actions/workflows/ci.yml) [![status: pre-release](https://img.shields.io/badge/status-pre--release-orange?style=flat)](#status-and-licence) [![docs](https://img.shields.io/badge/docs-guide-blue?style=flat&logo=readthedocs)](https://github.com/bowerbird-si/oxblade-breadcrumbs/blob/main/docs/index.md) [![PHP parity: full](https://img.shields.io/badge/parity-full%20%C2%B7%20204%20fixtures-brightgreen?style=flat&logo=php)](#php-parity) [![MSRV 1.99](https://img.shields.io/badge/MSRV-1.99-blue?style=flat&logo=rust)](#compatibility) [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue?style=flat)](LICENSE)
+[![CI](https://img.shields.io/github/actions/workflow/status/bowerbird-si/oxblade-breadcrumbs/ci.yml?branch=main&style=flat&logo=githubactions&logoColor=white&label=CI)](https://github.com/bowerbird-si/oxblade-breadcrumbs/actions/workflows/ci.yml) [![status: alpha](https://img.shields.io/badge/status-alpha-orange?style=flat)](#status-and-licence) [![crates.io](https://img.shields.io/crates/v/oxblade-breadcrumbs?style=flat&logo=rust&label=crates.io)](https://crates.io/crates/oxblade-breadcrumbs) [![docs.rs](https://img.shields.io/docsrs/oxblade-breadcrumbs?style=flat&logo=docsdotrs&label=docs.rs)](https://docs.rs/oxblade-breadcrumbs) [![PHP parity: full](https://img.shields.io/badge/parity-full%20%C2%B7%20204%20fixtures-brightgreen?style=flat&logo=php)](#php-parity) [![MSRV 1.99](https://img.shields.io/badge/MSRV-1.99-blue?style=flat&logo=rust)](#compatibility) [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue?style=flat)](LICENSE)
 <!-- /kit:badges -->
 
 Rust port of [`diglactic/laravel-breadcrumbs`](https://github.com/diglactic/laravel-breadcrumbs): breadcrumb trails for Laravel for Rust, with the bundled templates rendered by oxblade.
 
 You define a trail for each page, each page after its parents', and render it with one of the eight bundled views or with a view of your own, from Rust or from a Blade template. The seven HTML views match PHP's byte for byte; the eighth, JSON-LD, escapes `<` and `>`. The PHP package generated 204 fixtures in a pinned image: 186 are this crate's result exactly, 2 throw the same exception with another message, 12 differ on purpose and 4 record what PHP binds, loads or publishes.
 
-**Status:** in development, not released yet. Community package, not affiliated with Laravel.
+**Status:** alpha. Community package, not affiliated with Laravel.
 
 ## Quick start
 
 ```toml
 [dependencies]
-oxblade-breadcrumbs = { git = "https://github.com/bowerbird-si/oxblade-breadcrumbs" }
+oxblade-breadcrumbs = "0.1"
 oxblade-laravel = "0.5"
 ```
 

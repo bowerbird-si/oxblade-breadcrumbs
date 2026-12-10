@@ -1,6 +1,6 @@
 tagline = "Breadcrumb trails for Laravel for Rust, rendered with oxblade."
 lead = "Port of diglactic/laravel-breadcrumbs 10.1.0. Define each page's trail once, with parents and parameters, and render it with one of eight bundled views, with a view of your own, or as JSON-LD for search engines. The seven HTML views match PHP's byte for byte; 204 fixtures that PHP generated compare the port with the original."
-install = "cargo add oxblade-breadcrumbs --git https://github.com/bowerbird-si/oxblade-breadcrumbs"
+install = "cargo add oxblade-breadcrumbs"
 
 [[feature]]
 title = "The same trail as PHP"
