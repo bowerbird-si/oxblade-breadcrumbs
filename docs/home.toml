@@ -54,3 +54,12 @@ lang = "blade"
 code = """
 {{ breadcrumbs::render() }}
 """
+
+[[example]]
+title = "Render Tailwind or JSON-LD in a view"
+text = "Pick any of the eight bundled views inline with `breadcrumbs::view(...)`."
+lang = "blade"
+code = """
+{{ breadcrumbs::view('breadcrumbs::tailwind', 'photos.show', photo) }}
+{{ breadcrumbs::view('breadcrumbs::json-ld', 'photos.show', photo) }}
+"""

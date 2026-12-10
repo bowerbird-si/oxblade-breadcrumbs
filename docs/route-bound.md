@@ -1,8 +1,6 @@
 # Route-bound breadcrumbs
 
-A call without a name takes its name and parameters from the route that matched the request, so a layout renders
-the right trail for every page with one line. This page shows how a definition is matched to a route, how the
-route reaches the package, and what happens when no route or no definition matches.
+Match breadcrumb definitions automatically to the active Laravel for Rust route so one layout call renders every page.
 
 With the middleware below in place, a layout needs one line and every page gets its own trail:
 

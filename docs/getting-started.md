@@ -1,7 +1,6 @@
 # Getting started
 
-Add the crate to a Laravel for Rust application that renders with oxblade, define two breadcrumbs in a provider,
-and print the trail of the second with the bundled Bootstrap 5 view.
+Install oxblade-breadcrumbs in Laravel for Rust, define two breadcrumb trails and render them with Bootstrap 5.
 
 ## Prerequisites
 

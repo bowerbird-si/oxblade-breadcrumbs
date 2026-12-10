@@ -1,7 +1,6 @@
 # Views
 
-A view turns a trail into HTML. Eight views ship with the package, seven with PHP's exact output and one for
-JSON-LD, which escapes `<` and `>`. You can also render a trail with a view of your own.
+Render breadcrumb trails with one of eight bundled views (HTML or JSON-LD) or write a custom oxblade view.
 
 Every bundled view lives in the `breadcrumbs::` namespace and receives the trail as `breadcrumbs`, a list of
 objects with `title`, `url` and any custom data.

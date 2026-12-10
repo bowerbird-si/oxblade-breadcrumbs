@@ -1,8 +1,6 @@
 # Defining breadcrumbs
 
-A definition is a closure that adds one page's breadcrumbs to a trail, after the breadcrumbs of the pages above it.
-This page shows how to register definitions with parents, parameters and custom data, and how hooks and a custom
-generator change every trail.
+Register breadcrumb closures with parents, JSON parameters, custom item data, `before`/`after` hooks and custom generators.
 
 A definition has a name and a closure. The closure receives a `Trail` and the parameters the call passed:
 

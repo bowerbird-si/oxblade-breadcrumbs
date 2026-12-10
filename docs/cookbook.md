@@ -1,7 +1,6 @@
 # Cookbook
 
-Complete recipes for what an application ships: nested record pages, one layout for every page, a paginated
-list, a view of your own and definitions that come from a second module.
+Tested oxblade-breadcrumbs recipes for nested pages, route-bound layouts, pagination, custom views and modular trails.
 
 ## Category and photo pages
 

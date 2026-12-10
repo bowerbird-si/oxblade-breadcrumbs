@@ -1,7 +1,6 @@
 # Security
 
-What the package does with the data a trail carries: what it enforces, what it keeps of a request, what it
-leaves to the application, and how to report a problem.
+What oxblade-breadcrumbs enforces on trail data, JSON-LD escaping, depth limits and request context.
 
 A trail is built from definitions the application wrote, then printed by a view. The definitions, the
 configuration and every view are application code and sit inside the application's trust boundary. What

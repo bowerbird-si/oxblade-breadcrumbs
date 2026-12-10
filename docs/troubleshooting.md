@@ -1,7 +1,8 @@
 # Troubleshooting
 
-Each failure of the package, by the message it prints: what causes it and what to change. The messages are
-also the text of each `Error` variant in [Reference](reference.md#errors).
+Diagnose oxblade-breadcrumbs failures by error message, cause and fix across routes, definitions and views.
+
+Every message matches an `Error` variant listed in [Reference](reference.md#errors).
 
 ## The trail fails
 

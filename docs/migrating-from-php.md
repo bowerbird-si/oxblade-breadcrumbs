@@ -1,7 +1,6 @@
 # Migrating from PHP
 
-Each call, configuration key and exception of diglactic/laravel-breadcrumbs, mapped to this crate, with
-the 19 abilities that differ on purpose and the traps to watch.
+Maps `diglactic/laravel-breadcrumbs` calls, config keys, views and exceptions to oxblade-breadcrumbs, with all 19 differences.
 
 The crate follows [diglactic/laravel-breadcrumbs](https://github.com/diglactic/laravel-breadcrumbs)
 10.1.0. The trail it builds is the same: 40 of the PHP package's 59 abilities behave as PHP does, each

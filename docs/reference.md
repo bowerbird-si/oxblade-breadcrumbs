@@ -1,7 +1,8 @@
 # Reference
 
-The configuration, the calls, the template helpers, the errors and the limits of the package, each in a
-table. rustdoc has every signature: [`oxblade_breadcrumbs` on docs.rs](https://docs.rs/oxblade-breadcrumbs).
+Reference tables for oxblade-breadcrumbs configuration, Rust APIs, template helpers, `Error` variants and depth limits.
+
+Full signatures are on [`oxblade_breadcrumbs` on docs.rs](https://docs.rs/oxblade-breadcrumbs).
 
 ## Configuration
 
