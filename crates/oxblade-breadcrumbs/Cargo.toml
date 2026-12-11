@@ -15,11 +15,11 @@ homepage.workspace = true
 authors.workspace = true
 
 [dependencies]
-laravel-rust = { version = "0.2", default-features = false }
+laravel-rust = { version = "0.3", default-features = false }
 axum = "0.8"
 http = "1"
-oxblade = "0.5"
-oxblade-laravel = "0.5"
+oxblade = "0.6"
+oxblade-laravel = "0.6"
 serde = { version = "1", features = ["derive"] }
 serde_json = { version = "1", features = ["preserve_order"] }
 tokio = { version = "1", default-features = false, features = ["rt"] }

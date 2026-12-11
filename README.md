@@ -14,8 +14,8 @@ You define a trail for each page, each page after its parents', and render it wi
 
 ```toml
 [dependencies]
-oxblade-breadcrumbs = "0.1"
-oxblade-laravel = "0.5"
+oxblade-breadcrumbs = "0.2"
+oxblade-laravel = "0.6"
 ```
 
 It assumes a crate that depends on `laravel-rust` and `tokio` directly, as an application does:
@@ -165,7 +165,7 @@ copies into the payloads of the jobs a request dispatches. The request's URL sta
 <!-- kit:compatibility -->
 | Crate | Framework | Lowest supported | Latest tested | MSRV |
 | --- | --- | --- | --- | --- |
-| `oxblade-breadcrumbs` | `laravel-rust` 0.2 | 0.2.0 | 0.2.0 | 1.99 |
+| `oxblade-breadcrumbs` | `laravel-rust` 0.3 | 0.3.0 | 0.3.0 | 1.99 |
 <!-- /kit:compatibility -->
 
 <!-- kit:counts -->

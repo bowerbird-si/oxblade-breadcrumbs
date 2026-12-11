@@ -6,6 +6,38 @@ versioning rules: while the version is `0.x`, a minor release may break, a patch
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-11
+
+Requires `oxblade` 0.6, `oxblade-laravel` 0.6 and `laravel-rust` 0.3.
+
+### Changed
+
+- **Breaking:** requires `oxblade` 0.6, `oxblade-laravel` 0.6 and `laravel-rust` 0.3 (were 0.5, 0.5 and 0.2).
+
+### Migration from 0.1
+
+Update the dependencies in `Cargo.toml`:
+
+Before
+
+```toml
+[dependencies]
+laravel-rust = "0.2"
+oxblade-breadcrumbs = "0.1"
+oxblade-laravel = "0.5"
+```
+
+After
+
+```toml
+[dependencies]
+laravel-rust = "0.3"
+oxblade-breadcrumbs = "0.2"
+oxblade-laravel = "0.6"
+```
+
+No changes to breadcrumb definitions, views or service provider registration are needed.
+
 ## [0.1.0] - 2026-12-10
 
 First release: a port of [diglactic/laravel-breadcrumbs](https://github.com/diglactic/laravel-breadcrumbs)
