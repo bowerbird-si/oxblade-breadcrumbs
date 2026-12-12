@@ -4,7 +4,7 @@ Status: second draft, after the Codex `gpt-6.2-sol` review (verdict: build after
 is folded in below). Internal; not published on the docs site.
 
 Upstream: `diglactic/laravel-breadcrumbs` v10.1.0, commit `64245821155ccfe721832898840408ee6136db31`, MIT
-(translation allowed; `NOTICE` keeps its licence). Crate `oxblade-breadcrumbs`, Linear GIN-3257.
+(translation allowed; `NOTICE` keeps its licence). Crate `oxblade-breadcrumbs`.
 Only this breadcrumbs API; no tabuna/breadcrumbs. No Go port.
 
 ## 1. What the PHP package does

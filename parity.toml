@@ -301,10 +301,14 @@ tests = [
 
 [[ability]]
 id = "exception.base"
-upstream = "BaseException, the common parent of the four exceptions"
+upstream = "BaseException, the common parent of the four exceptions (modeled in Rust as the common Error enum)"
 status = "covered"
 core = false
 tests = [
+    "crates/oxblade-breadcrumbs/tests/core.rs::for_rejects_a_name_twice",
+    "crates/oxblade-breadcrumbs/tests/route_bound.rs::a_missing_definition_fails_or_renders_nothing_by_the_switch",
+    "crates/oxblade-breadcrumbs/tests/route_bound.rs::a_route_without_a_name_follows_its_switch",
+    "crates/oxblade-breadcrumbs/tests/conformance.rs::view_not_set_is_thrown_for_an_empty_or_falsy_view",
     "crates/oxblade-breadcrumbs/tests/conformance.rs::the_exceptions_match_php",
     "conformance/cases/exceptions.json#base-and-messages",
 ]
@@ -420,7 +424,7 @@ tests = [
 
 [[ability]]
 id = "provider.register"
-upstream = "ServiceProvider::register(): default config, the Manager singleton and the Generator binding"
+upstream = "ServiceProvider::register(): default config and the Breadcrumbs manager singleton (generator wiring is owned by Breadcrumbs; see config.generator-class)"
 status = "covered"
 core = true
 tests = [
