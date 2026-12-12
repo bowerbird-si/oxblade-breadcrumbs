@@ -378,6 +378,16 @@
       "uri": "/page/1?utm=x&y=1#frag"
     },
     {
+      "id": "route-json-ld-without-capture",
+      "fn": "get",
+      "defs": "list",
+      "routes": "page",
+      "handler": "view-list",
+      "view": "breadcrumbs::json-ld",
+      "shape": "no-url",
+      "uri": "/page/1?source=oracle"
+    },
+    {
       "id": "route-json-ld-mixed",
       "fn": "get",
       "defs": "list",

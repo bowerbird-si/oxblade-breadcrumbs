@@ -586,6 +586,13 @@
             ]
         },
         {
+            "id": "set-current-route-unregistered-with-suffix",
+            "exception": {
+                "class": "Diglactic\\Breadcrumbs\\Exceptions\\InvalidBreadcrumbException",
+                "message": "Breadcrumb not found with name \"unregistered::pages::home\""
+            }
+        },
+        {
             "id": "set-current-route-clear",
             "exception": {
                 "class": "Diglactic\\Breadcrumbs\\Exceptions\\InvalidBreadcrumbException",

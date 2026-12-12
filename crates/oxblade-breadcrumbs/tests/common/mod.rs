@@ -680,6 +680,12 @@ fn home_url(b: &Breadcrumbs, name: &str) {
 
 pub fn define(set: &str, b: &Breadcrumbs) {
     match set {
+        "override-suffix" => b
+            .for_("pages::home", |trail: &mut Trail, _: &Params| {
+                trail.push_link("Home", "/");
+                Ok(())
+            })
+            .unwrap(),
         "basic" => {
             home(b, "home");
             b.for_("about", |t: &mut Trail, _| {
@@ -1118,6 +1124,10 @@ pub fn scope_script(case: &Case) -> Script {
             "generate" => crumbs(b, text("name"), &parameters(&data, &items)),
             "exists" => Ok(json!(b.exists(text("name")))),
             "render" => rendered(b.view(text("view").unwrap_or_default(), text("name"), &[json!(items)])?),
+            "render-trail-object" => rendered(laravel::view::view(
+                text("view").unwrap_or_default(),
+                json!({ "breadcrumbs": data["trail"] }),
+            )),
             "render-default" => rendered(b.render(text("name"), &list(&data, "params"))?),
             "set-current-route-clear" => {
                 b.set_current_route(text("name").unwrap_or_default(), &list(&data, "params"));

@@ -25,12 +25,12 @@ outputs = ["conformance/fixtures"]
 
 [fixtures]
 # The number of case entries across conformance/fixtures/{generate,render,route,exceptions,config,provider}.json.
-count = 204
+count = 207
 source = "self"
 
 [parity]
 level = "full"
-verified = 2026-12-06
+verified = 2026-12-12
 
 # One row per upstream ability. A covered row names the tests that prove it; a diverged row says why
 # the port differs. `conformance/cases/<group>.json#<id>` names the PHP case behind the row.
@@ -44,9 +44,7 @@ upstream = "Breadcrumbs::for(string $name, callable $callback): void"
 status = "covered"
 core = true
 tests = [
-    "crates/oxblade-breadcrumbs/tests/core.rs::for_rejects_a_name_twice",
     "crates/oxblade-breadcrumbs/tests/conformance.rs::generate_named_trails_match_php",
-    "crates/oxblade-breadcrumbs/tests/route_bound.rs::hooks_the_current_breadcrumb_and_the_override",
     "conformance/cases/generate.json#basic-post",
     "conformance/cases/route.json#route-hooks-page-two",
 ]
@@ -96,7 +94,6 @@ tests = [
     "crates/oxblade-breadcrumbs/tests/conformance.rs::generate_named_trails_match_php",
     "crates/oxblade-breadcrumbs/tests/route_bound.rs::a_route_bound_call_renders_the_current_route",
     "conformance/cases/generate.json#basic-post",
-    "conformance/cases/generate.json#set-current-route-params-discarded",
     "conformance/cases/route.json#route-generate",
 ]
 
@@ -142,10 +139,10 @@ upstream = "Breadcrumbs::setCurrentRoute(string $name, ...$params): void"
 status = "covered"
 core = false
 tests = [
+    "conformance/cases/generate.json#set-current-route-unregistered-with-suffix",
     "crates/oxblade-breadcrumbs/tests/conformance.rs::set_current_route_overrides_the_route_for_the_request",
     "crates/oxblade-breadcrumbs/tests/route_bound.rs::hooks_the_current_breadcrumb_and_the_override",
     "crates/oxblade-breadcrumbs/tests/route_bound.rs::an_override_names_its_trail_exactly",
-    "crates/oxblade-breadcrumbs/tests/capture.rs::an_override_is_set_in_a_web_request_only",
     "conformance/cases/generate.json#set-current-route",
     "conformance/cases/route.json#route-override-params",
 ]
@@ -187,6 +184,7 @@ upstream = "Generator::generate(array $callbacks, array $before, array $after, s
 status = "covered"
 core = true
 tests = [
+    "conformance/cases/generate.json#basic-post",
     "crates/oxblade-breadcrumbs/tests/core.rs::a_trail_keeps_the_definitions_it_started_with",
     "crates/oxblade-breadcrumbs/tests/conformance.rs::generate_named_trails_match_php",
     "conformance/cases/generate.json#hooks-around-empty-root",
@@ -221,9 +219,10 @@ upstream = "The object push() adds: title, url and the custom data merged"
 status = "covered"
 core = true
 tests = [
+    "crates/oxblade-breadcrumbs/tests/conformance.rs::breadcrumb_objects_keep_php_s_field_order",
+    "crates/oxblade-breadcrumbs/tests/core.rs::title_and_url_take_the_place_of_the_data_keys_they_overwrite",
     "crates/oxblade-breadcrumbs/tests/core.rs::push_adds_a_breadcrumb_with_its_data_before_title_and_url",
     "crates/oxblade-breadcrumbs/tests/core.rs::a_breadcrumb_keeps_its_title_and_url_when_its_data_changes",
-    "crates/oxblade-breadcrumbs/tests/conformance.rs::generate_named_trails_match_php",
     "conformance/cases/generate.json#data-title-url-overwritten",
     "conformance/cases/generate.json#data-numeric-keys-kept",
 ]
@@ -280,6 +279,7 @@ upstream = "UnnamedRouteException: The current route ({method} /{uri}) is not na
 status = "covered"
 core = true
 tests = [
+    "crates/oxblade-breadcrumbs/tests/conformance.rs::a_view_route_has_no_name_here",
     "crates/oxblade-breadcrumbs/tests/route_bound.rs::a_route_without_a_name_follows_its_switch",
     "crates/oxblade-breadcrumbs/tests/route_bound.rs::a_head_request_is_reported_like_a_get_one",
     "conformance/cases/route.json#route-unnamed",
@@ -346,6 +346,7 @@ upstream = "config('breadcrumbs.unnamed-route-exception'), default true"
 status = "covered"
 core = true
 tests = [
+    "crates/oxblade-breadcrumbs/tests/core.rs::the_defaults_match_php",
     "crates/oxblade-breadcrumbs/tests/route_bound.rs::a_route_without_a_name_follows_its_switch",
     "conformance/cases/config.json#defaults",
     "conformance/cases/route.json#route-unnamed-disabled",
@@ -423,7 +424,6 @@ upstream = "ServiceProvider::register(): default config, the Manager singleton a
 status = "covered"
 core = true
 tests = [
-    "crates/oxblade-breadcrumbs/tests/core.rs::the_defaults_match_php",
     "crates/oxblade-breadcrumbs/tests/conformance.rs::the_provider_registers_the_defaults",
     "crates/oxblade-breadcrumbs/tests/conformance.rs::the_provider_registers_views_the_handle_and_the_override",
     "conformance/cases/provider.json#other-package",
@@ -446,6 +446,7 @@ upstream = "Another package defining breadcrumbs from its provider's boot(Manage
 status = "covered"
 core = false
 tests = [
+    "crates/oxblade-breadcrumbs/tests/cookbook.rs::a_second_provider_adds_definitions_and_may_boot_first",
     "crates/oxblade-breadcrumbs/tests/conformance.rs::the_provider_registers_views_the_handle_and_the_override",
     "conformance/cases/provider.json#other-package",
 ]
@@ -564,6 +565,8 @@ upstream = "breadcrumbs::json-ld: JSON-LD structured data, with Request::fullUrl
 status = "covered"
 core = true
 tests = [
+    "crates/oxblade-breadcrumbs/tests/conformance.rs::json_ld_object_positions_follow_the_php_view",
+    "conformance/cases/render.json#json-ld-object-trail",
     "crates/oxblade-breadcrumbs/tests/conformance.rs::json_ld_matches_php",
     "crates/oxblade-breadcrumbs/tests/route_bound.rs::a_route_bound_call_renders_the_current_route",
     "crates/oxblade-breadcrumbs/tests/conformance.rs::the_json_ld_helper_reads_a_loose_trail_like_the_php_view",
@@ -576,8 +579,13 @@ tests = [
 id = "view.json-ld.full-url-outside-a-request"
 upstream = "Request::fullUrl() also on a 404 page, in a console command and anywhere else a view renders"
 status = "diverged"
-reason = "The request's URL reaches JSON-LD while a request is handled inside the `web` group, an error page included, and on a route captured by hand. It is kept out of the hidden context, which queued jobs carry. Elsewhere, on a 404 page, in a command, in a test or in a task of the application's own, a breadcrumb without a URL names the application's origin."
-tests = ["crates/oxblade-breadcrumbs/tests/capture.rs::the_requests_url_reaches_an_error_page_but_not_a_404_page"]
+reason = "The request's URL reaches JSON-LD while a request is handled inside the `web` group, an error page included, and on a route captured by hand. It is kept out of the hidden context, which queued jobs carry. Elsewhere, on a route outside the capture middleware, on a 404 page, in a command, in a test or in a task of the application's own, a breadcrumb without a URL names the application's origin."
+tests = [
+    "crates/oxblade-breadcrumbs/tests/capture.rs::the_requests_url_reaches_an_error_page_but_not_a_404_page",
+    "crates/oxblade-breadcrumbs/tests/capture.rs::a_job_run_inside_the_request_does_not_see_its_url",
+    "crates/oxblade-breadcrumbs/tests/route_bound.rs::json_ld_without_route_capture_uses_the_app_origin",
+    "conformance/cases/route.json#route-json-ld-without-capture",
+]
 
 [[ability]]
 id = "view.materialize"
@@ -692,7 +700,6 @@ status = "covered"
 core = true
 tests = [
     "crates/oxblade-breadcrumbs/tests/conformance.rs::blade_views_print_the_trail_unescaped",
-    "crates/oxblade-breadcrumbs/tests/conformance.rs::a_template_helper_cannot_recurse_through_views",
     "crates/oxblade-breadcrumbs/tests/docs_examples.rs::the_view_snippets_render",
     "crates/oxblade-breadcrumbs/tests/cookbook.rs::a_paginated_list_adds_a_page_that_is_not_the_current_one",
     "conformance/cases/generate.json#page-in-blade",

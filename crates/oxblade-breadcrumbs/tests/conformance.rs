@@ -371,6 +371,12 @@ async fn the_json_ld_helper_reads_a_loose_trail_like_the_php_view() {
     );
 }
 
+#[tokio::test]
+async fn json_ld_object_positions_follow_the_php_view() {
+    let id = "json-ld-object-trail";
+    assert_matches(id, &run(&case("render", id)).await);
+}
+
 // --- Every fixture ------------------------------------------------------------------------------------------------
 
 /// The cases PHP runs to show what it binds, loads or publishes. The port has nothing to run for
@@ -384,6 +390,7 @@ const NO_COUNTERPART: &[&str] = &[
 
 /// The cases whose result differs from PHP's on purpose. Each has its own test below.
 const DIFFERS: &[&str] = &[
+    "route-json-ld-without-capture",
     "deep-chain-40",
     "json-ld-escape",
     "route-missing-exception",
@@ -456,7 +463,7 @@ async fn every_other_fixture_matches_php() {
     // Two of them compare by exception class alone; the rest are PHP's result exactly.
     assert_eq!(
         (compared, by_class_alone),
-        (204 - NO_COUNTERPART.len() - DIFFERS.len(), 2)
+        (207 - NO_COUNTERPART.len() - DIFFERS.len(), 2)
     );
     assert!(mismatches.is_empty(), "{}", mismatches.join("\n"));
 }
@@ -468,7 +475,7 @@ fn every_fixture_is_accounted_for() {
         .flat_map(|group| cases(group))
         .map(|case| case.id)
         .collect();
-    assert_eq!(known.len(), 204);
+    assert_eq!(known.len(), 207);
     for id in NO_COUNTERPART.iter().chain(DIFFERS) {
         assert!(known.contains(*id), "no case {id}");
     }

@@ -378,6 +378,13 @@
             }
         },
         {
+            "id": "route-json-ld-without-capture",
+            "out": {
+                "status": 200,
+                "body": "<script type=\"application/ld+json\">{\"@context\":\"https:\\/\\/schema.org\",\"@type\":\"BreadcrumbList\",\"itemListElement\":[{\"@type\":\"ListItem\",\"position\":1,\"item\":{\"@id\":\"http:\\/\\/localhost\\/page\\/1?source=oracle\",\"name\":\"Now\",\"image\":null}}]}</script>\n"
+            }
+        },
+        {
             "id": "route-json-ld-mixed",
             "out": {
                 "status": 200,

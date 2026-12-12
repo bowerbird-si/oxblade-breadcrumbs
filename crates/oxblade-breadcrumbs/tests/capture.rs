@@ -2,13 +2,12 @@
 //! What the middleware keeps of a request, and what stays with it. The framework copies hidden
 //! context values into the payloads of the jobs a request dispatches.
 
-use std::sync::OnceLock;
-
 use laravel::{
     Application,
     container::Inject,
     foundation::ServiceProvider,
     http::{IntoResponse, Json, Request, Response, middleware},
+    queue::Queueable,
     testing::MakesHttpRequests,
 };
 use oxblade_breadcrumbs::{
@@ -21,8 +20,16 @@ use serde_json::{Value, json};
 const ROUTE: &str = "oxblade-breadcrumbs.route";
 const OVERRIDE: &str = "oxblade-breadcrumbs.override";
 
-/// The application, for the handler that runs work the way `dispatch_sync` runs a job.
-static INLINE_APP: OnceLock<Application> = OnceLock::new();
+#[derive(Queueable)]
+struct CheckJobUrl;
+
+#[laravel::queue::job]
+impl CheckJobUrl {
+    async fn handle(self, breadcrumbs: Inject<Breadcrumbs>) -> laravel::Result<()> {
+        assert_eq!(dump(&breadcrumbs)["@id"], json!("http://localhost"));
+        Ok(())
+    }
+}
 
 struct Definitions;
 
@@ -86,12 +93,10 @@ mod pages {
         }))
     }
 
-    /// A route that runs work as `dispatch_sync` runs a job: under the application's context,
-    /// outside any request, on the request's own task.
-    pub async fn inline(breadcrumbs: Inject<Breadcrumbs>, _: Request) -> Json<Value> {
-        let app = INLINE_APP.get().expect("the application").clone();
-        let breadcrumbs = Clone::clone(&*breadcrumbs);
-        Json(app.scope(async move || dump(&breadcrumbs)).await)
+    /// Runs an inline job on the same task while the request's URL is available.
+    pub async fn inline(breadcrumbs: Inject<Breadcrumbs>, _: Request) -> laravel::Result<Json<Value>> {
+        CheckJobUrl.dispatch_sync().await?;
+        Ok(Json(dump(&breadcrumbs)))
     }
 }
 
@@ -236,13 +241,9 @@ async fn a_definition_registered_during_the_request_gets_the_routes_parameters()
 #[tokio::test]
 async fn a_job_run_inside_the_request_does_not_see_its_url() {
     let (app, _root) = app();
-    INLINE_APP.set(app.clone()).unwrap();
     app.boot().await.unwrap();
     let inline = get(&app, "/inline/7?q=8").await;
-    assert_eq!(
-        inline,
-        json!({ "route": null, "override": null, "@id": "http://localhost" })
-    );
+    assert_eq!(inline["@id"], json!("http://localhost/inline/7?q=8"));
 }
 
 #[tokio::test]

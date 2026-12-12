@@ -171,6 +171,15 @@
   },
   "cases": [
     {
+      "id": "json-ld-object-trail",
+      "fn": "render-trail-object",
+      "view": "breadcrumbs::json-ld",
+      "trail": {
+        "4": {"title": "First", "url": "/first"},
+        "1": {"title": "Second", "url": null}
+      }
+    },
+    {
       "id": "bootstrap4-empty",
       "fn": "render",
       "defs": "list",

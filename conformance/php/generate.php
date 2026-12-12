@@ -123,6 +123,9 @@ function register_definitions(string $set): void
     $home = fn (Generator $trail) => $trail->push('Home', route('home'));
 
     switch ($set) {
+        case 'override-suffix':
+            Breadcrumbs::for('pages::home', fn (Generator $trail) => $trail->push('Home', '/'));
+            break;
         case 'basic':
             Breadcrumbs::for('home', $home);
             Breadcrumbs::for('about', fn (Generator $trail) => $trail->parent('home')->push('About', route('about')));
@@ -468,6 +471,7 @@ function dispatch(array $case): mixed
         'current' => Breadcrumbs::current(),
         'exists' => Breadcrumbs::exists($case['name'] ?? null),
         'render' => Breadcrumbs::view($case['view'], $case['name'] ?? null, ...params($case))->render(),
+        'render-trail-object' => boot_package($world->app) ?: view($case['view'], ['breadcrumbs' => objects($case['trail'])])->render(),
         'render-default' => Breadcrumbs::render($case['name'] ?? null, ...params($case))->render(),
         'set-current-route' => set_current_route($case, false),
         'set-current-route-clear' => set_current_route($case, true),

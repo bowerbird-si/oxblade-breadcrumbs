@@ -212,10 +212,29 @@ async fn a_route_outside_the_middleware_group_fails_with_a_hint() {
     let _: Value = result.unwrap();
 }
 
+#[tokio::test]
+async fn json_ld_without_route_capture_uses_the_app_origin() {
+    let id = "route-json-ld-without-capture";
+    let case = case("route", id);
+    let world = world_outside_groups(&case, handler_script(&case));
+    define("list", &world.breadcrumbs);
+    world.app.boot().await.unwrap();
+
+    let mut php = expected(id)["out"].clone();
+    let php_body = php["body"].as_str().unwrap();
+    let request_url = r"http:\/\/localhost\/page\/1?source=oracle";
+    assert!(php_body.contains(request_url), "{php_body}");
+    php["body"] = Value::String(php_body.replace(request_url, r"http:\/\/localhost"));
+    assert_eq!(get(&world, "/page/1?source=oracle").await.unwrap(), php);
+}
+
 /// PHP looks up what `setCurrentRoute` gave as it is. The module suffixes that name a handler
 /// apply to a route's handler only.
 #[tokio::test]
 async fn an_override_names_its_trail_exactly() {
+    let id = "set-current-route-unregistered-with-suffix";
+    assert_matches(id, &run(&case("generate", id)).await);
+
     let case = custom(serde_json::json!({ "id": "override-exact" }));
     let world = world(
         &case,

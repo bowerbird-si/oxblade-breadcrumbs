@@ -6,7 +6,7 @@ use std::sync::Arc;
 
 use oxblade_breadcrumbs::{
     Breadcrumb, Breadcrumbs, BreadcrumbsConfig, Definitions, Error, Generator, MAX_PARENT_DEPTH, Params,
-    Trail, TrailGenerator, json_ld, json_ld_of, parameter_names,
+    Trail, json_ld, json_ld_of, parameter_names,
 };
 use serde_json::{Map, Value, json};
 
@@ -135,21 +135,25 @@ fn for_rejects_a_name_twice() {
 
 #[test]
 fn a_trail_keeps_the_definitions_it_started_with() {
-    let breadcrumbs = Breadcrumbs::new();
+    let breadcrumbs = Arc::new(Breadcrumbs::new());
+    let registry = Arc::downgrade(&breadcrumbs);
     breadcrumbs
-        .for_("a", |trail: &mut Trail, _: &Params| {
-            // Registered while the trail is generated: too late for this trail, as in PHP.
-            trail.push("A");
+        .for_("a", move |trail: &mut Trail, _: &Params| {
+            let breadcrumbs = registry.upgrade().unwrap();
+            breadcrumbs.for_("b", |trail: &mut Trail, _: &Params| {
+                trail.push("B");
+                Ok(())
+            })?;
+            trail.parent("b", &[])?;
             Ok(())
         })
         .unwrap();
-    let definitions = Definitions::default();
-    let trail = TrailGenerator
-        .generate(&definitions, "a", &Params::default())
-        .unwrap_err();
-    assert!(matches!(trail, Error::InvalidBreadcrumb { name, route_bound: false } if name == "a"));
-    assert!(breadcrumbs.definitions().contains("a"));
-    assert_eq!(breadcrumbs.definitions().names(), ["a"]);
+    let error = breadcrumbs.generate(Some("a"), &[]).unwrap_err();
+    assert!(matches!(error, Error::InvalidBreadcrumb { name, route_bound: false } if name == "b"));
+    assert_eq!(
+        json!(breadcrumbs.generate(Some("b"), &[]).unwrap()),
+        json!([{ "title": "B", "url": null }])
+    );
 }
 
 #[test]
