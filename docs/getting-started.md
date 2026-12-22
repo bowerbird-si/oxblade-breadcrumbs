@@ -4,7 +4,7 @@ Install oxblade-breadcrumbs in Laravel for Rust, define two breadcrumb trails an
 
 ## Prerequisites
 
-An application on `laravel-rust` 0.4 with `oxblade-laravel` 0.6 as its view engine, so that `.blade.html` files
+An application on `laravel-rust` 0.5 with `oxblade-laravel` 0.8 as its view engine, so that `.blade.html` files
 render through oxblade. Rust 1.99 or newer is needed.
 
 ## Install
@@ -13,8 +13,8 @@ Add the crate and the Blade engine to the application's dependencies:
 
 ```toml
 [dependencies]
-oxblade-breadcrumbs = "0.3"
-oxblade-laravel = "0.7"
+oxblade-breadcrumbs = "0.4"
+oxblade-laravel = "0.8"
 ```
 
 ## A first trail

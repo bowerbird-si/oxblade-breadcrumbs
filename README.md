@@ -1,7 +1,7 @@
 # oxblade-breadcrumbs
 
 <!-- kit:badges -->
-[![CI](https://img.shields.io/github/actions/workflow/status/bowerbird-si/oxblade-breadcrumbs/ci.yml?branch=main&style=flat&logo=githubactions&logoColor=white&label=CI)](https://github.com/bowerbird-si/oxblade-breadcrumbs/actions/workflows/ci.yml) [![status: alpha](https://img.shields.io/badge/status-alpha-orange?style=flat)](#status-and-licence) [![crates.io](https://img.shields.io/crates/v/oxblade-breadcrumbs?style=flat&logo=rust&label=crates.io)](https://crates.io/crates/oxblade-breadcrumbs) [![docs.rs](https://img.shields.io/docsrs/oxblade-breadcrumbs?style=flat&logo=docsdotrs&label=docs.rs)](https://docs.rs/oxblade-breadcrumbs) [![PHP parity: full](https://img.shields.io/badge/parity-full%20%C2%B7%20207%20fixtures-brightgreen?style=flat&logo=php)](#php-parity) [![MSRV 1.99](https://img.shields.io/badge/MSRV-1.99-blue?style=flat&logo=rust)](#compatibility) [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue?style=flat)](LICENSE)
+[![CI](https://img.shields.io/github/actions/workflow/status/bowerbird-si/oxblade-breadcrumbs/ci.yml?branch=main&style=flat&logo=githubactions&logoColor=white&label=CI)](https://github.com/bowerbird-si/oxblade-breadcrumbs/actions/workflows/ci.yml) [![status: alpha](https://img.shields.io/badge/status-alpha-orange?style=flat)](#status-and-licence) [![crates.io](https://img.shields.io/crates/v/oxblade-breadcrumbs?style=flat&logo=rust&label=crates.io)](https://crates.io/crates/oxblade-breadcrumbs) [![docs.rs](https://img.shields.io/docsrs/oxblade-breadcrumbs?style=flat&logo=docsdotrs&label=docs.rs)](https://docs.rs/oxblade-breadcrumbs) [![PHP parity: full](https://img.shields.io/badge/parity-full%20%C2%B7%20207%20fixtures-brightgreen?style=flat&logo=php)](#php-parity) [![MSRV 1.99](https://img.shields.io/badge/MSRV-1.99-blue?style=flat&logo=rust)](#compatibility) [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue?style=flat)](LICENSE) [![Discord](https://img.shields.io/badge/community-Discord-5865F2?style=flat&logo=discord)](https://bowerbird.si/community)
 <!-- /kit:badges -->
 
 Rust port of [`diglactic/laravel-breadcrumbs`](https://github.com/diglactic/laravel-breadcrumbs): breadcrumb trails for Laravel for Rust, with the bundled templates rendered by oxblade.
@@ -14,8 +14,8 @@ You define a trail for each page, each page after its parents', and render it wi
 
 ```toml
 [dependencies]
-oxblade-breadcrumbs = "0.3"
-oxblade-laravel = "0.7"
+oxblade-breadcrumbs = "0.4"
+oxblade-laravel = "0.8"
 ```
 
 It assumes a crate that depends on `laravel-rust` and `tokio` directly, as an application does:
@@ -165,7 +165,7 @@ copies into the payloads of the jobs a request dispatches. The request's URL sta
 <!-- kit:compatibility -->
 | Crate | Framework | Lowest supported | Latest tested | MSRV |
 | --- | --- | --- | --- | --- |
-| `oxblade-breadcrumbs` | `laravel-rust` 0.4 | 0.4.0 | 0.4.0 | 1.99 |
+| `oxblade-breadcrumbs` | `laravel-rust` 0.5 | 0.5.0 | 0.5.0 | 1.99 |
 <!-- /kit:compatibility -->
 
 <!-- kit:counts -->
